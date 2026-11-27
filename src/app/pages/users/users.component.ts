@@ -56,6 +56,9 @@ export class UsersComponent {
   modalConfirmReset = false;
   selectedResetUserId: number | null = null;
   resetLoading = false;
+  confirmToggleOpen = false;
+  userToToggle: any = null;
+  loadingToggle = false;
   loading = false;
   loadingModal = false;
   // ── Modal Docente ──────────────────────────────────────────────────────
@@ -323,17 +326,40 @@ export class UsersComponent {
     return this.editingUserId ? 'Actualizar' : 'Crear';
   }
 
-  toggleUserStatus(id: number) {
-    this.userService.changeStatus(id).subscribe({
+  get toggleStatusMessage(): string {
+    return this.userToToggle?.status
+      ? '¿Bloquear acceso a este usuario?'
+      : '¿Activar acceso a este usuario?';
+  }
+
+  confirmToggleUserStatus(user: any): void {
+    this.userToToggle = user;
+    this.confirmToggleOpen = true;
+  }
+
+  cancelToggleUserStatus(): void {
+    this.confirmToggleOpen = false;
+    this.userToToggle = null;
+  }
+
+  toggleUserStatus(): void {
+    const user = this.userToToggle;
+    if (!user) return;
+
+    this.loadingToggle = true;
+    this.userService.changeStatus(user.id).subscribe({
       next: (response) => {
-        const user = this.users.find((u) => u.id === id);
-        if (user) {
-          user.status = response.status ?? (user.status ? 0 : 1);
-        }
-        this.toast.success('Estado del usuario actualizado exitosamente');
+        user.status = response.status ?? (user.status ? 0 : 1);
+        this.loadingToggle = false;
+        this.confirmToggleOpen = false;
+        this.userToToggle = null;
+        this.toast.success(response.message || 'Estado del usuario actualizado exitosamente');
       },
       error: (err) => {
         const message = err.error?.message || 'Error al actualizar el estado del usuario';
+        this.loadingToggle = false;
+        this.confirmToggleOpen = false;
+        this.userToToggle = null;
         this.toast.error(message);
       },
     });

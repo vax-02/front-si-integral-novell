@@ -1,23 +1,18 @@
 <div class="space-y-8">
-
   <!-- HEADER -->
-  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-
+  <div
+    class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
+  >
     <div>
-      <h1 class="text-2xl font-bold text-slate-800">
-        Gestión de Carreras
-      </h1>
+      <h1 class="text-2xl font-bold text-slate-800">Gestión de Carreras</h1>
 
-      <p class="text-sm text-slate-500">
-        Administración académica de carreras
-      </p>
+      <p class="text-sm text-slate-500">Administración académica de carreras</p>
     </div>
 
     <div class="self-start sm:self-auto">
       <app-button icon="fas fa-plus px-2" type="primary" (click)="abrirModal()">
       </app-button>
     </div>
-
   </div>
 
   <!-- TARJETAS RESUMEN -->
@@ -45,48 +40,40 @@
   </div>
   <!-- TABLA  -->
 
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
+  >
     <div
-      class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-6 border-b border-slate-200">
+      class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-6 border-b border-slate-200"
+    >
       <span class="font-semibold text-slate-700">Listado de Carreras</span>
-      <span class="text-xs text-slate-400">{{ data.total }} Carreras registradas</span>
+      <span class="text-xs text-slate-400"
+        >{{ data.total }} Carreras registradas</span
+      >
     </div>
 
     <!-- Contenedor responsive -->
     <div class="overflow-x-auto">
       <table class="min-w-[900px] w-full text-sm">
-
         <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
           <tr>
             <th class="p-4 text-left">Carrera</th>
 
             <th class="p-4 text-center">Duración</th>
 
-            <th class="p-4 text-center hidden md:table-cell">
-              Tipo
-            </th>
+            <th class="p-4 text-center hidden md:table-cell">Tipo</th>
 
-            <th class="p-4 text-center">
-              Estado
-            </th>
+            <th class="p-4 text-center">Estado</th>
 
-            <th class="p-4 text-center">
-              Materias
-            </th>
+            <th class="p-4 text-center">Materias</th>
 
-            <th class="p-4 text-center hidden lg:table-cell">
-              Estudiantes
-            </th>
+            <th class="p-4 text-center hidden lg:table-cell">Estudiantes</th>
 
-            <th class="p-4 text-center">
-              Acciones
-            </th>
+            <th class="p-4 text-center">Acciones</th>
           </tr>
         </thead>
 
         <tbody class="divide-y divide-slate-100">
-
           <ng-container *ngFor="let i of [1, 2, 3, 4, 5]">
             <tr *ngIf="loading">
               <td class="px-6 py-4">
@@ -94,27 +81,41 @@
               </td>
               <td class="px-6 py-4">
                 <div class="flex justify-center">
-                  <div class="h-6 w-20 bg-slate-200 rounded-md animate-pulse"></div>
+                  <div
+                    class="h-6 w-20 bg-slate-200 rounded-md animate-pulse"
+                  ></div>
                 </div>
               </td>
               <td class="px-6 py-4 hidden md:table-cell">
-                <div class="h-4 w-16 bg-slate-200 rounded animate-pulse mx-auto"></div>
+                <div
+                  class="h-4 w-16 bg-slate-200 rounded animate-pulse mx-auto"
+                ></div>
               </td>
               <td class="px-6 py-4">
                 <div class="flex justify-center">
-                  <div class="h-6 w-24 bg-slate-200 rounded-full animate-pulse"></div>
+                  <div
+                    class="h-6 w-24 bg-slate-200 rounded-full animate-pulse"
+                  ></div>
                 </div>
               </td>
               <td class="px-6 py-4">
-                <div class="h-4 w-8 bg-slate-200 rounded animate-pulse mx-auto"></div>
+                <div
+                  class="h-4 w-8 bg-slate-200 rounded animate-pulse mx-auto"
+                ></div>
               </td>
               <td class="px-6 py-4 hidden lg:table-cell">
-                <div class="h-4 w-8 bg-slate-200 rounded animate-pulse mx-auto"></div>
+                <div
+                  class="h-4 w-8 bg-slate-200 rounded animate-pulse mx-auto"
+                ></div>
               </td>
               <td class="px-6 py-4">
                 <div class="flex justify-center gap-2">
-                  <div class="h-9 w-9 bg-slate-200 rounded-lg animate-pulse"></div>
-                  <div class="h-9 w-9 bg-slate-200 rounded-lg animate-pulse"></div>
+                  <div
+                    class="h-9 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                  <div
+                    class="h-9 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
                 </div>
               </td>
             </tr>
@@ -126,72 +127,100 @@
             </td>
           </tr>
 
-          <tr *ngFor="let career of data.Careers" class="hover:bg-slate-50 transition">
-
-            <td class="px-6 py-4 font-semibold text-slate-800 whitespace-nowrap">
+          <tr
+            *ngFor="let career of data.Careers"
+            class="hover:bg-slate-50 transition"
+          >
+            <td
+              class="px-6 py-4 font-semibold text-slate-800 whitespace-nowrap"
+            >
               {{ career.name }}
             </td>
 
             <td class="px-6 py-4 text-center">
-              <span class="bg-blue-50 text-blue-600 px-2 py-1 rounded-md text-xs font-medium">
+              <span
+                class="bg-blue-50 text-blue-600 px-2 py-1 rounded-md text-xs font-medium"
+              >
                 {{ career.duration }} año(s)
               </span>
             </td>
 
             <td class="px-6 py-4 text-center hidden md:table-cell">
-              {{ career.type == 1? "Anual":"Semestral"}}
+              {{ career.type == 1 ? "Anual" : "Semestral" }}
             </td>
 
             <td class="px-6 py-4 text-center">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold" [ngClass]="career.status
-              ? 'bg-emerald-100 text-emerald-600'
-              : 'bg-rose-100 text-rose-600'">
-                {{ career.status ? 'Habilitado' : 'Inhabilitado' }}
+              <span
+                class="px-3 py-1 rounded-full text-xs font-semibold"
+                [ngClass]="
+                  career.status
+                    ? 'bg-emerald-100 text-emerald-600'
+                    : 'bg-rose-100 text-rose-600'
+                "
+              >
+                {{ career.status ? "Habilitado" : "Inhabilitado" }}
               </span>
-
             </td>
 
             <td class="px-6 py-4 text-center font-semibold text-blue-600">
               {{ career.subjects_count }}
             </td>
 
-            <td class="px-6 py-4 text-center font-semibold text-emerald-600 hidden lg:table-cell">
+            <td
+              class="px-6 py-4 text-center font-semibold text-emerald-600 hidden lg:table-cell"
+            >
               {{ career.active_students_count || 0 }}
             </td>
 
             <td class="p-3 sm:p-4 text-center">
               <div class="flex justify-center gap-2">
-                <button (click)="openViewProgram(career.id)"
-                  class="bg-blue-500 text-white px-3 py-2 rounded-lg hover:bg-blue-600 transition">
-                  <i class="fas fa-eye"></i>
-                </button>
+                <app-button
+                  title="Ver"
+                  icon="fas fa-eye"
+                  variant="primary"
+                  (click)="openViewProgram(career.id)"
+                ></app-button>
 
-                <button (click)="toggleCareerStatus(career)" [ngClass]="career.status
-                  ? 'bg-rose-500 text-white hover:bg-rose-600'
-                  : 'bg-green-500 text-white hover:bg-green-600'"
-                  class="px-3 py-2 rounded-lg transition"
-                  title="{{ career.status ? 'Desactivar' : 'Activar' }}">
-                  <i class="fas" [ngClass]="career.status ? 'fa-lock' : 'fa-unlock'"></i>
-                </button>
+                <app-button
+                  [variant]="
+                    career.status ? 'danger-solid' : 'success-solid'
+                  "
+                  [title]="
+                    career.status ? 'Bloquear' : 'Activar'
+                  "
+                  [loading]="togglingCareer && careerToToggle?.id === career.id"
+                  (click)="confirmToggleCareerStatus(career)"
+
+                >
+                  <i
+                    class="fas"
+                    [class.fa-lock]="career.status"
+                    [class.fa-unlock]="!career.status"
+                  ></i>
+                </app-button>
               </div>
             </td>
-
           </tr>
-
         </tbody>
-
       </table>
     </div>
-
   </div>
 
   <!--MODALS-->
-  <app-base-modal [isOpen]="modalViewProgram" title="Detalle de carrera" subtitle="Plan de estudios" size="xl"
-    confirmText="Aceptar" [showCancel]="false" (confirm)="closeViewProgram()" (cancel)="closeViewProgram()"
-    [loading]="loadingModalDetails">
-
-
-    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-5  px-10">
+  <app-base-modal
+    [isOpen]="modalViewProgram"
+    title="Detalle de carrera"
+    subtitle="Plan de estudios"
+    size="xl"
+    confirmText="Aceptar"
+    [showCancel]="false"
+    (confirm)="closeViewProgram()"
+    (cancel)="closeViewProgram()"
+    [loading]="loadingModalDetails"
+  >
+    <div
+      class="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-5 px-10"
+    >
       <!-- Información de la carrera -->
       <div class="space-y-3">
         <!-- Nombre -->
@@ -200,7 +229,6 @@
         </h3>
         <!-- Duración y tipo -->
         <div class="flex flex-wrap items-center gap-4 text-sm text-slate-500">
-
           <span class="flex items-center gap-2">
             <i class="fa-solid fa-clock text-slate-400"></i>
             Duración: {{ careerSelected?.duration }} años
@@ -208,41 +236,45 @@
 
           <span class="flex items-center gap-2">
             <i class="fa-solid fa-layer-group text-slate-400"></i>
-            Tipo: {{ careerSelected?.type == 1 ? 'Anual' : 'Semestral' }}
+            Tipo: {{ careerSelected?.type == 1 ? "Anual" : "Semestral" }}
           </span>
-
         </div>
       </div>
 
       <!-- Botón -->
       <div class="flex justify-start md:justify-end">
-        <button (click)="openSubjectModal('create')"
-          class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700">
-
+        <button
+          (click)="openSubjectModal('create')"
+          class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700"
+        >
           <i class="fa-solid fa-plus mr-2"></i>
           Agregar materia
-
         </button>
       </div>
-
     </div>
 
     <div class="relative">
       <div class="space-y-6">
-        <div *ngFor="let group of careerSelected?.subjects_by_level" class="mb-6">
-
+        <div
+          *ngFor="let group of careerSelected?.subjects_by_level"
+          class="mb-6"
+        >
           <!-- HEADER LEVEL -->
           <div
-            class="bg-slate-100 px-4 py-2 rounded-t-xl font-semibold text-slate-700 flex items-center justify-between">
-            <span> {{ toNumeral(group.level) }} {{ careerSelected.type == 1 ? 'Año' : 'Semestre' }} </span>
+            class="bg-slate-100 px-4 py-2 rounded-t-xl font-semibold text-slate-700 flex items-center justify-between"
+          >
+            <span>
+              {{ toNumeral(group.level) }}
+              {{ careerSelected.type == 1 ? "Año" : "Semestre" }}
+            </span>
           </div>
 
           <!-- TABLE -->
           <div class="overflow-x-auto border border-slate-200 rounded-b-xl">
-
             <table class="w-full text-sm">
-
-              <thead class="bg-slate-50 text-slate-500 uppercase text-xs text-center">
+              <thead
+                class="bg-slate-50 text-slate-500 uppercase text-xs text-center"
+              >
                 <tr>
                   <th class="px-4 py-3 text-left">Sigla</th>
                   <th class="px-4 py-3 text-left">Materia</th>
@@ -252,9 +284,10 @@
               </thead>
 
               <tbody class="divide-y">
-
-                <tr *ngFor="let subject of group.subjects" class="hover:bg-slate-50">
-
+                <tr
+                  *ngFor="let subject of group.subjects"
+                  class="hover:bg-slate-50"
+                >
                   <!-- SIGLA -->
                   <td class="px-4 py-3 font-medium text-slate-700">
                     {{ subject.sigla }}
@@ -267,66 +300,81 @@
 
                   <!-- PRERREQUISITO -->
                   <td class="px-4 py-3 text-center">
-
-                    <span *ngIf="subject.subject_id; else none" class="text-blue-600 font-medium">
-
+                    <span
+                      *ngIf="subject.subject_id; else none"
+                      class="text-blue-600 font-medium"
+                    >
                       {{ getSubjectName(subject.subject_id) }}
-
                     </span>
 
                     <ng-template #none>
                       <span class="text-slate-400">—</span>
                     </ng-template>
-
                   </td>
 
                   <td class="px-4 py-3 text-right">
                     <div class="flex justify-end gap-2">
-                      <button (click)="openSubjectModal('edit', subject)"
-                        class="px-2 py-2 rounded-lg bg-amber-500 text-white text-xs hover:bg-amber-600">
+                      <button
+                        (click)="openSubjectModal('edit', subject)"
+                        class="px-2 py-2 rounded-lg bg-amber-500 text-white text-xs hover:bg-amber-600"
+                      >
                         <i class="fa-solid fa-pen"></i>
                       </button>
-                      <button (click)="openDeleteSubjectConfirm(subject)"
-                        class="px-2 py-2 rounded-lg bg-rose-500 text-white text-xs hover:bg-rose-600">
+                      <button
+                        (click)="openDeleteSubjectConfirm(subject)"
+                        class="px-2 py-2 rounded-lg bg-rose-500 text-white text-xs hover:bg-rose-600"
+                      >
                         <i class="fa-solid fa-trash"></i>
                       </button>
                     </div>
                   </td>
-
                 </tr>
-
               </tbody>
-
             </table>
-
           </div>
-
         </div>
-
       </div>
     </div>
   </app-base-modal>
 
-
-  <app-base-modal [isOpen]="modalCareer" title="Nueva Carrera" subtitle="Registrar una nueva carrera" size="xl"
-    confirmText="Guardar" cancelText="Cancelar" (confirm)="saveCareer()" (cancel)="modalCareer=false"
-    [loading]="importingFile">
-
+  <app-base-modal
+    [isOpen]="modalCareer"
+    title="Nueva Carrera"
+    subtitle="Registrar una nueva carrera"
+    size="xl"
+    confirmText="Guardar"
+    cancelText="Cancelar"
+    (confirm)="saveCareer()"
+    (cancel)="modalCareer = false"
+    [loading]="importingFile"
+  >
     <div class="space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <form [formGroup]="careerForm" class="flex flex-col md:flex-row items-center justify-center gap-5">
-
+        <form
+          [formGroup]="careerForm"
+          class="flex flex-col md:flex-row items-center justify-center gap-5"
+        >
           <div class="w-full md:w-1/3">
-            <app-base-input text="Nombre de la carrera" formControlName="name"></app-base-input>
-            <p *ngIf="careerForm.get('name')?.invalid && careerForm.get('name')?.touched"
-              class="mt-2 text-sm text-red-600">
+            <app-base-input
+              text="Nombre de la carrera"
+              formControlName="name"
+            ></app-base-input>
+            <p
+              *ngIf="
+                careerForm.get('name')?.invalid &&
+                careerForm.get('name')?.touched
+              "
+              class="mt-2 text-sm text-red-600"
+            >
               El nombre de la carrera es obligatorio.
             </p>
           </div>
 
           <div class="w-full md:w-1/3">
-            <select formControlName="duration"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500">
+            <select
+              formControlName="duration"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500"
+            >
               <option value="">Seleccione la duración</option>
               <option value="1">1 Año</option>
               <option value="2">2 Años</option>
@@ -335,8 +383,10 @@
           </div>
 
           <div class="w-full md:w-1/3">
-            <select formControlName="type"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500">
+            <select
+              formControlName="type"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500"
+            >
               <option value="">Seleccione el tipo</option>
               <option value="1">Anual</option>
               <option value="2">Semestral</option>
@@ -346,23 +396,31 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
-        <div class="border-2 border-dashed border-blue-300 rounded-2xl p-2 text-center">
+        <div
+          class="border-2 border-dashed border-blue-300 rounded-2xl p-2 text-center"
+        >
           <i class="fa-solid fa-file-arrow-up text-5xl text-blue-500 mb-4"></i>
           <h3 class="font-semibold text-lg">Importar Plan de Estudio</h3>
           <p class="text-slate-500 mt-2">Seleccione un archivo Excel (.xlsx)</p>
 
           <div class="mt-6">
-            <input type="file"
+            <input
+              type="file"
               accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-              (change)="onFileSelected($event)">
+              (change)="onFileSelected($event)"
+            />
           </div>
 
           <div *ngIf="fileName" class="mt-3 text-sm text-slate-600">
-            Archivo seleccionado: <span class="font-semibold">{{ fileName }}</span>
+            Archivo seleccionado:
+            <span class="font-semibold">{{ fileName }}</span>
           </div>
 
           <div class="mt-5">
-            <a (click)="dowloadTemplate()" class="cursor-pointer text-blue-600 text-sm">
+            <a
+              (click)="dowloadTemplate()"
+              class="cursor-pointer text-blue-600 text-sm"
+            >
               Descargar plantilla de ejemplo
             </a>
           </div>
@@ -371,15 +429,20 @@
     </div>
   </app-base-modal>
 
-  <app-base-modal [isOpen]="modalDetailSubjetcs" title="Vista previa del Plan de Estudio"
-    subtitle="Revise la información importada antes de guardar" size="xl" confirmText="Confirmar Importación"
-    cancelText="Cancelar" (confirm)="saveStudyPlan()" (cancel)="modalDetailSubjetcs=false" [loading]="importingFile">
-
+  <app-base-modal
+    [isOpen]="modalDetailSubjetcs"
+    title="Vista previa del Plan de Estudio"
+    subtitle="Revise la información importada antes de guardar"
+    size="xl"
+    confirmText="Confirmar Importación"
+    cancelText="Cancelar"
+    (confirm)="saveStudyPlan()"
+    (cancel)="modalDetailSubjetcs = false"
+    [loading]="importingFile"
+  >
     <div class="space-y-6">
-
       <!-- Resumen -->
       <div class="grid md:grid-cols-3 gap-4">
-
         <div class="bg-green-50 border border-green-200 rounded-xl p-4">
           <p class="text-sm text-slate-500">Materias Correctas</p>
           <p class="text-3xl font-bold text-green-600">
@@ -400,12 +463,13 @@
             {{ previewSubjects.length }}
           </p>
         </div>
-
       </div>
 
       <!-- Mensaje de errores -->
-      <div *ngIf="errorSubjects>0" class="rounded-xl border border-red-300 bg-red-50 p-4">
-
+      <div
+        *ngIf="errorSubjects > 0"
+        class="rounded-xl border border-red-300 bg-red-50 p-4"
+      >
         <div class="font-semibold text-red-700">
           Se encontraron errores en el archivo.
         </div>
@@ -415,12 +479,14 @@
             {{ error }}
           </li>
         </ul>
-
       </div>
 
       <!-- Tabla por niveles -->
       <div class="space-y-4">
-        <div *ngFor="let group of previewGroups" class="overflow-hidden rounded-xl border border-slate-200">
+        <div
+          *ngFor="let group of previewGroups"
+          class="overflow-hidden rounded-xl border border-slate-200"
+        >
           <div class="bg-slate-100 px-4 py-2 font-semibold text-slate-700">
             Nivel {{ group.level }}
           </div>
@@ -447,15 +513,21 @@
                   </td>
 
                   <td class="px-4 py-3">
-                    {{ item.prerequisite || '-' }}
+                    {{ item.prerequisite || "-" }}
                   </td>
 
                   <td class="px-4 py-3 text-center">
-                    <span *ngIf="item.valid" class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs">
+                    <span
+                      *ngIf="item.valid"
+                      class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs"
+                    >
                       Correcto
                     </span>
 
-                    <span *ngIf="!item.valid" class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs">
+                    <span
+                      *ngIf="!item.valid"
+                      class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs"
+                    >
                       Error
                     </span>
                   </td>
@@ -465,40 +537,92 @@
           </div>
         </div>
       </div>
-
     </div>
-
   </app-base-modal>
 
-  <app-base-modal-confirm [isOpen]="confirmSubjectDeleteOpen" title="Eliminar materia"
-    message="¿Deseas eliminar esta materia?" confirmText="Sí, eliminar" cancelText="Cancelar"
-    [loading]="deletingSubject" (confirm)="deleteSubject()" (cancel)="closeDeleteSubjectConfirm()">
+  <app-base-modal-confirm
+    [isOpen]="confirmSubjectDeleteOpen"
+    title="Eliminar materia"
+    message="¿Deseas eliminar esta materia?"
+    confirmText="Sí, eliminar"
+    cancelText="Cancelar"
+    [loading]="deletingSubject"
+    (confirm)="deleteSubject()"
+    (cancel)="closeDeleteSubjectConfirm()"
+  >
   </app-base-modal-confirm>
 
-
-  <app-base-modal [isOpen]="subjectModalOpen" title="Materia" subtitle="Agregar o editar una materia" size="md"
-    confirmText="Guardar" cancelText="Cancelar" (confirm)="saveSubject()" (cancel)="closeSubjectModal()"
-    [loading]="savingSubject">
+  <app-base-modal
+    [isOpen]="subjectModalOpen"
+    title="Materia"
+    subtitle="Agregar o editar una materia"
+    size="md"
+    confirmText="Guardar"
+    cancelText="Cancelar"
+    (confirm)="saveSubject()"
+    (cancel)="closeSubjectModal()"
+    [loading]="savingSubject"
+  >
     <form [formGroup]="subjectForm" class="space-y-6">
-      <app-base-input class="m-3" text="Nombre de la materia" formControlName="name"></app-base-input>
+      <app-base-input
+        class="m-3"
+        text="Nombre de la materia"
+        formControlName="name"
+      ></app-base-input>
 
-      <app-base-input class="m-3" text="Sigla" formControlName="sigla"></app-base-input>
-      <app-base-input text="Semestre / Año" formControlName="level"></app-base-input>
+      <app-base-input
+        class="m-3"
+        text="Sigla"
+        formControlName="sigla"
+      ></app-base-input>
+      <app-base-input
+        text="Semestre / Año"
+        formControlName="level"
+      ></app-base-input>
 
       <div *ngIf="availableSubjectsForPrerequisite.length > 0">
         <label class="text-sm font-medium text-slate-700">Prerequisito</label>
-        <select formControlName="subject_id" class="w-full rounded-xl border border-slate-300 px-4 py-3 mt-1">
+        <select
+          formControlName="subject_id"
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 mt-1"
+        >
           <option value="">Sin prerequisito</option>
-          <option *ngFor="let subject of availableSubjectsForPrerequisite" [value]="subject.id">
+          <option
+            *ngFor="let subject of availableSubjectsForPrerequisite"
+            [value]="subject.id"
+          >
             {{ subject.sigla }} - {{ subject.name }}
           </option>
         </select>
       </div>
 
-      <div *ngIf="availableSubjectsForPrerequisite.length === 0 && subjectForm.get('level')?.value"
-        class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+      <div
+        *ngIf="
+          availableSubjectsForPrerequisite.length === 0 &&
+          subjectForm.get('level')?.value
+        "
+        class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"
+      >
         No se muestran prerequisitos para este nivel.
       </div>
     </form>
   </app-base-modal>
+
+  <app-base-modal-confirm
+    [isOpen]="confirmToggleOpen"
+    [title]="careerToToggle?.status ? 'Bloquear carrera' : 'Activar carrera'"
+    [message]="toggleStatusMessage"
+    [confirmText]="careerToToggle?.status ? 'Bloquear' : 'Activar'"
+    cancelText="Cancelar"
+    [loading]="togglingCareer"
+    [icon]="careerToToggle?.status
+      ? 'fa-solid fa-lock text-4xl text-rose-600'
+      : 'fa-solid fa-lock-open text-4xl text-emerald-600'"
+    [confirmClass]="careerToToggle?.status
+      ? 'bg-rose-600 hover:bg-rose-700'
+      : 'bg-emerald-600 hover:bg-emerald-700'"
+    (confirm)="toggleCareerStatus()"
+    (cancel)="confirmToggleOpen = false; careerToToggle = null"
+  >
+  </app-base-modal-confirm>
 </div>

@@ -18,6 +18,7 @@ import { ToastService } from '../../shared/services/toast.service';
     ButtonComponent,
     BaseModalComponent,
     BaseInputComponent,
+    BaseModalConfirmComponent,
   ],
   templateUrl: './docentes.component.html',
   styleUrl: './docentes.component.css',
@@ -206,17 +207,36 @@ export class DocentesComponent implements OnInit {
   }
 
   // ── Toggle status (bloquear/activar) ──────────────────────────────────────
-  toggleStatus(docente: any): void {
+  docenteToToggle: any = null;
+
+  get toggleStatusMessage(): string {
+    return this.docenteToToggle?.user?.status
+      ? '¿Bloquear acceso a este docente?'
+      : '¿Activar acceso a este docente?';
+  }
+
+  confirmToggleStatus(docente: any): void {
+    this.docenteToToggle = docente;
+    this.confirmToggleOpen = true;
+  }
+
+  toggleStatus(): void {
+    const docente = this.docenteToToggle;
+    if (!docente) return;
+
     this.loadingToggle = true;
     this.docenteService.toggleStatus(docente.id).subscribe({
       next: (res) => {
         docente.user.status = res.status;
         this.toast.success(res.message);
         this.loadingToggle = false;
+        this.confirmToggleOpen = false;
+        this.docenteToToggle = null;
       },
       error: (e) => {
         this.toast.error('Error al cambiar el estado del docente');
         this.loadingToggle = false;
+        this.confirmToggleOpen = false;
       },
     });
   }

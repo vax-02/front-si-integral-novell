@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { SubjectService } from '../../service/subject.service';
 import { DocenteService } from '../../service/docente.service';
 import { BaseModalComponent } from '../../shared/base-modal/base-modal.component';
+import { ButtonComponent } from '../../shared/button/button.component';
 
 @Component({
   selector: 'app-subjects',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseModalComponent],
+  imports: [CommonModule, FormsModule, BaseModalComponent, ButtonComponent],
   templateUrl: './subjects.component.html',
   styleUrl: './subjects.component.css',
 })

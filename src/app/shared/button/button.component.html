@@ -1,4 +1,14 @@
-<button type="button" [disabled]="disabled" [ngClass]="classes" (click)="click.emit()">
-    <i *ngIf="icon" [class]="icon" type="button"></i>
-  {{ label }} 
+<button
+  [type]="nativeType"
+  [disabled]="disabled || loading"
+  [attr.aria-busy]="loading || null"
+  [ngClass]="classes"
+  [attr.title]="title || null"
+  [attr.aria-label]="title || label || null"
+  (click)="onClick()"
+>
+  <i *ngIf="loading" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+  <i *ngIf="!loading && icon" [class]="icon" aria-hidden="true"></i>
+  <ng-content></ng-content>
+  <span *ngIf="label">{{ label }}</span>
 </button>

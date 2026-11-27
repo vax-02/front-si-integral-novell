@@ -1,57 +1,83 @@
 <div class="space-y-8">
-
   <!-- HEADER -->
-  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+  <div
+    class="flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+  >
     <div>
-      <h1 class="text-2xl font-bold text-slate-800">Gesti&oacute;n de Estudiantes</h1>
-      <p class="text-sm text-slate-500">Administra inscripciones, estados acad&eacute;micos y registros estudiantiles.</p>
+      <h1 class="text-2xl font-bold text-slate-800">
+        Gesti&oacute;n de Estudiantes
+      </h1>
+      <p class="text-sm text-slate-500">
+        Administra inscripciones, estados acad&eacute;micos y registros
+        estudiantiles.
+      </p>
     </div>
-    <app-button label="Inscribir" icon="fas fa-plus" variant="primary" (click)="openModalStudent()"></app-button>
+    <app-button
+      label="Inscribir"
+      icon="fas fa-plus"
+      variant="primary"
+      (click)="openModalStudent()"
+    ></app-button>
   </div>
 
   <!-- TARJETAS RESUMEN -->
   <div class="grid md:grid-cols-3 gap-6">
     <div class="bg-white p-5 rounded-xl shadow-sm border border-blue-100">
       <p class="text-sm text-slate-500">Total Estudiantes</p>
-      <h3 class="text-2xl font-bold text-blue-700 mt-1">{{ dataCards.total }}</h3>
+      <h3 class="text-2xl font-bold text-blue-700 mt-1">
+        {{ dataCards.total }}
+      </h3>
     </div>
 
     <div class="bg-white p-5 rounded-xl shadow-sm border border-blue-100">
       <p class="text-sm text-slate-500">Activos</p>
-      <h3 class="text-2xl font-bold text-emerald-600 mt-1">{{ dataCards.actives }}</h3>
+      <h3 class="text-2xl font-bold text-emerald-600 mt-1">
+        {{ dataCards.actives }}
+      </h3>
     </div>
 
     <div class="bg-white p-5 rounded-xl shadow-sm border border-blue-100">
       <p class="text-sm text-slate-500">Abandonos</p>
-      <h3 class="text-2xl font-bold text-amber-500 mt-1">{{dataCards.inactives}}</h3>
+      <h3 class="text-2xl font-bold text-amber-500 mt-1">
+        {{ dataCards.inactives }}
+      </h3>
     </div>
-
   </div>
 
   <!-- FILTROS -->
-  <div class="bg-white p-2 sm:p-6 rounded-2xl shadow-sm border border-slate-200
-            grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-
+  <div
+    class="bg-white p-2 sm:p-6 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
+  >
     <input
       [(ngModel)]="search"
       (ngModelChange)="onSearchChange()"
       type="text"
       placeholder="Buscar por nombre, CI o email..."
-      class="border border-slate-200 rounded-lg px-3 py-2 sm:px-4 sm:py-2
-             focus:ring-2 focus:ring-blue-400 outline-none lg:col-span-2">
+      class="border border-slate-200 rounded-lg px-3 py-2 sm:px-4 sm:py-2 focus:ring-2 focus:ring-blue-400 outline-none lg:col-span-2"
+    />
 
     <div class="lg:col-span-1">
-      <app-button label="Filtrar" variant="secondary" [fullWidth]="true" (click)="loadStudents()"></app-button>
+      <app-button
+        label="Filtrar"
+        variant="secondary"
+        [fullWidth]="true"
+        (click)="loadStudents()"
+      ></app-button>
     </div>
   </div>
 
   <!-- TABLA DE ESTUDIANTES -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
+  >
     <!-- HEADER -->
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 sm:p-6 border-b border-slate-200">
+    <div
+      class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 sm:p-6 border-b border-slate-200"
+    >
       <span class="font-semibold text-slate-700">Listado de estudiantes</span>
-      <span class="text-xs text-slate-400">{{ totalStudents }} estudiantes registrados</span>
+      <span class="text-xs text-slate-400"
+        >{{ totalStudents }} estudiantes registrados</span
+      >
     </div>
 
     <!-- TABLE WRAPPER RESPONSIVE -->
@@ -69,59 +95,99 @@
         </thead>
 
         <tbody class="divide-y divide-slate-100">
-
-          <tr *ngFor="let student of students" class="hover:bg-slate-50 transition">
+          <tr
+            *ngFor="let student of students"
+            class="hover:bg-slate-50 transition"
+          >
             <td class="p-4">
-              <div class="font-semibold text-slate-700">{{ student.user.name }} {{ student.user.first_lastname }}
-                {{ student.user.second_lastname }}</div>
+              <div class="font-semibold text-slate-700">
+                {{ student.user.name }} {{ student.user.first_lastname }}
+                {{ student.user.second_lastname }}
+              </div>
               <div class="text-xs text-slate-400">{{ student.user.email }}</div>
             </td>
             <td class="p-4 text-center">{{ student.user.ci }}</td>
             <td class="p-4 text-center">
-              <span *ngFor="let career of student.student_careers" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-600 uppercase block mb-1">
+              <span
+                *ngFor="let career of student.student_careers"
+                class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-600 uppercase block mb-1"
+              >
                 {{ career.matricula }}
               </span>
             </td>
             <td class="p-4 text-center">
-              <span *ngFor="let career of student.student_careers" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-600 uppercase">
+              <span
+                *ngFor="let career of student.student_careers"
+                class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-600 uppercase"
+              >
                 {{ career.career.name }}
               </span>
             </td>
             <td class="p-4 text-center">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold" [ngClass]="{
-                'bg-emerald-100 text-emerald-600': student.user.status,
-                'bg-rose-100 text-rose-600': !student.user.status
-              }">
-                {{ student.user.status ? 'Activo' : 'Inactivo' }}
+              <span
+                class="px-3 py-1 rounded-full text-xs font-semibold"
+                [ngClass]="{
+                  'bg-emerald-100 text-emerald-600': student.user.status,
+                  'bg-rose-100 text-rose-600': !student.user.status,
+                }"
+              >
+                {{ student.user.status ? "Activo" : "Inactivo" }}
               </span>
             </td>
             <td class="p-4 text-center" *ngIf="!isSecretaria">
-<div class="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center">
-                <app-button title="Ver" icon="fas fa-eye" variant="primary" (click)="openModalView(student)"></app-button>
-
-                <app-button title="Editar" icon="fas fa-edit" variant="secondary" (click)="openModalEdit(student)"></app-button>
-
-                <app-button title="Bajas/readmisión" icon="fa-solid fa-ellipsis" variant="secondary" (click)="openModalOption(student)"></app-button>
+              <div
+                class="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center"
+              >
+                <app-button
+                  title="Ver"
+                  icon="fas fa-eye"
+                  variant="primary"
+                  (click)="openModalView(student)"
+                ></app-button>
 
                 <app-button
-                  variant="tertiary"
-                  [ngClass]="{
-                    'bg-emerald-100 text-emerald-600': !student.user.status,
-                    'bg-rose-100 text-rose-600': student.user.status
-                  }"
+                  title="Editar"
+                  icon="fas fa-edit"
+                  variant="edit"
+                  (click)="openModalEdit(student)"
+                ></app-button>
+
+
+                <app-button
+                  [variant]="student.user.status ? 'danger-solid' : 'success-solid'"
+                  [title]="student.user.status ? 'Bloquear acceso' : 'Activar acceso'"
                   (click)="confirmToggleStatus(student)"
                 >
-                  <i class="fas" [class.fa-user-lock]="student.user.status" [class.fa-user-check]="!student.user.status"></i>
+                  <i
+                    class="fas"
+                    [class.fa-lock]="student.user.status"
+                    [class.fa-unlock]="!student.user.status"
+                  ></i>
                 </app-button>
 
-                <app-button title="Descargar historial" icon="fas fa-file-excel" variant="primary" (click)="selectedStudent = student; exportAcademicHistory()"></app-button>
+                <app-button
+                  title="Bajas/readmisión"
+                  icon="fa-solid fa-ellipsis"
+                  variant="options"
+                  (click)="openModalOption(student)"
+                ></app-button>
+
+                <app-button
+                  title="Descargar historial"
+                  icon="fas fa-file-excel"
+                  variant="primary"
+                  [loading]="downloadingStudentId === student.id"
+                  (click)="selectedStudent = student; exportAcademicHistory()"
+                ></app-button>
               </div>
             </td>
             <td class="p-4 text-center" *ngIf="isSecretaria">
               <div class="flex justify-center">
-                <button title="Descargar historial académico"
+                <button
+                  title="Descargar historial académico"
                   (click)="selectedStudent = student; exportAcademicHistory()"
-                  class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600 transition inline-flex items-center gap-1">
+                  class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600 transition inline-flex items-center gap-1"
+                >
                   <i class="text-lg fas fa-file-excel"></i>
                 </button>
               </div>
@@ -129,42 +195,72 @@
           </tr>
 
           <ng-container *ngFor="let i of [1, 2, 3, 4, 5]">
-          <tr *ngIf="loading">
-            <td class="p-4">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-slate-200 animate-pulse"></div>
-                <div class="space-y-2">
-                  <div class="h-3.5 w-40 bg-slate-200 rounded animate-pulse"></div>
-                  <div class="h-3 w-32 bg-slate-100 rounded animate-pulse"></div>
+            <tr *ngIf="loading">
+              <td class="p-4">
+                <div class="flex items-center gap-3">
+                  <div class="space-y-2">
+                    <div
+                      class="h-3.5 w-40 bg-slate-200 rounded animate-pulse"
+                    ></div>
+                    <div
+                      class="h-3 w-32 bg-slate-100 rounded animate-pulse"
+                    ></div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="p-4">
-              <div class="h-3.5 w-16 bg-slate-200 rounded animate-pulse mx-auto"></div>
-            </td>
-            <td class="p-4">
-              <div class="flex justify-center">
-                <div class="h-6 w-24 bg-slate-200 rounded-full animate-pulse"></div>
-              </div>
-            </td>
-            <td class="p-4">
-              <div class="flex justify-center">
-                <div class="h-6 w-20 bg-slate-200 rounded-full animate-pulse"></div>
-              </div>
-            </td>
-            <td class="p-4" *ngIf="!isSecretaria">
-              <div class="flex gap-2 justify-center">
-                <div class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"></div>
-                <div class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"></div>
-                <div class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"></div>
-              </div>
-            </td>
-            <td class="p-4" *ngIf="isSecretaria">
-              <div class="flex justify-center">
-                <div class="h-8 w-16 bg-slate-200 rounded-lg animate-pulse"></div>
-              </div>
-            </td>
-          </tr>
+              </td>
+              <td class="p-4">
+                <div
+                  class="h-3.5 w-16 bg-slate-200 rounded animate-pulse mx-auto"
+                ></div>
+              </td>
+              <td class="p-4">
+                <div class="flex justify-center">
+                  <div
+                    class="h-6 w-24 bg-slate-200 rounded-full animate-pulse"
+                  ></div>
+                </div>
+              </td>
+              <td class="p-4">
+                <div class="flex justify-center">
+                  <div
+                    class="h-6 w-20 bg-slate-200 rounded-full animate-pulse"
+                  ></div>
+                </div>
+              </td>
+              <td class="p-4">
+                <div class="flex justify-center">
+                  <div
+                    class="h-6 w-20 bg-slate-200 rounded-full animate-pulse"
+                  ></div>
+                </div>
+              </td>
+              <td class="p-4" *ngIf="!isSecretaria">
+                <div class="flex gap-2 justify-center">
+                  <div
+                    class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                  <div
+                    class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                  <div
+                    class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                  <div
+                    class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                  <div
+                    class="h-8 w-9 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                </div>
+              </td>
+              <td class="p-4" *ngIf="isSecretaria">
+                <div class="flex justify-center">
+                  <div
+                    class="h-8 w-16 bg-slate-200 rounded-lg animate-pulse"
+                  ></div>
+                </div>
+              </td>
+            </tr>
           </ng-container>
 
           <tr *ngIf="!loading && students.length === 0">
@@ -172,21 +268,24 @@
               No se encontraron estudiantes.
             </td>
           </tr>
-
         </tbody>
       </table>
     </div>
 
     <!-- PAGINACI&Oacute;N -->
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-slate-200">
-
+    <div
+      class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-slate-200"
+    >
       <p class="text-xs text-slate-500">
         Mostrando {{ from }} - {{ to }} de {{ totalStudents }} estudiantes
       </p>
 
       <div class="flex gap-2">
-        <button (click)="previousPage()" [disabled]="currentPage === 1"
-          class="px-3 py-1 border rounded disabled:opacity-50">
+        <button
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+          class="px-3 py-1 border rounded disabled:opacity-50"
+        >
           Anterior
         </button>
 
@@ -194,92 +293,145 @@
           {{ currentPage }}
         </span>
 
-        <button (click)="nextPage()" [disabled]="currentPage === lastPage"
-          class="px-3 py-1 border rounded disabled:opacity-50">
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage === lastPage"
+          class="px-3 py-1 border rounded disabled:opacity-50"
+        >
           Siguiente
         </button>
       </div>
-
     </div>
-
   </div>
   <!--MODALS-->
 
   <!-- MODAL: INSCRIBIR -->
-  <app-base-modal [isOpen]="registerModalStudent" title="Inscribir estudiante" size="lg" confirmText="Registrar"
-    cancelText="Cancelar" [loading]="saving" (confirm)="saveStudent()" (cancel)="registerModalStudent = false">
+  <app-base-modal
+    [isOpen]="registerModalStudent"
+    title="Inscribir estudiante"
+    size="lg"
+    confirmText="Registrar"
+    cancelText="Cancelar"
+    [loading]="saving"
+    (confirm)="saveStudent()"
+    (cancel)="registerModalStudent = false"
+  >
     <div class="space-y-6">
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Datos Personales
         </h3>
 
-          <div class="grid md:grid-cols-3 gap-4">
-            <app-base-input text="Nombre" [ngModel]="enrollment.name" (ngModelChange)="enrollment.name = $event; onStudentNameChange()" />
-            <app-base-input text="Apellido paterno" [ngModel]="enrollment.first_lastname" (ngModelChange)="enrollment.first_lastname = $event; onStudentNameChange()" />
-            <app-base-input text="Apellido Materno" [ngModel]="enrollment.second_lastname" (ngModelChange)="enrollment.second_lastname = $event; onStudentNameChange()" />
-            <app-base-input text="C.I." [(ngModel)]="enrollment.ci" />
-          </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <app-base-input
+            text="Nombre"
+            [ngModel]="enrollment.name"
+            (ngModelChange)="enrollment.name = $event; onStudentNameChange()"
+          />
+          <app-base-input
+            text="Apellido paterno"
+            [ngModel]="enrollment.first_lastname"
+            (ngModelChange)="
+              enrollment.first_lastname = $event; onStudentNameChange()
+            "
+          />
+          <app-base-input
+            text="Apellido Materno"
+            [ngModel]="enrollment.second_lastname"
+            (ngModelChange)="
+              enrollment.second_lastname = $event; onStudentNameChange()
+            "
+          />
+          <app-base-input text="C.I." [(ngModel)]="enrollment.ci" />
+        </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Contacto
         </h3>
 
         <div class="grid md:grid-cols-2 gap-4">
-          <app-base-input text="Correo electr&oacute;nico" [(ngModel)]="enrollment.email" />
+          <app-base-input
+            text="Correo electr&oacute;nico"
+            [(ngModel)]="enrollment.email"
+          />
           <app-base-input text="Celular" [(ngModel)]="enrollment.cellphone" />
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Datos Acad&eacute;micos
         </h3>
 
         <div class="grid md:grid-cols-2 gap-4">
           <select
             class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-            [(ngModel)]="enrollment.career_id" (change)="onCareerChange()">
+            [(ngModel)]="enrollment.career_id"
+            (change)="onCareerChange()"
+          >
             <option [ngValue]="null">Seleccionar Carrera</option>
-            <option *ngFor="let career of careersForSelect" [ngValue]="career.id" class="uppercase">
+            <option
+              *ngFor="let career of careersForSelect"
+              [ngValue]="career.id"
+              class="uppercase"
+            >
               {{ career.name }}
             </option>
           </select>
 
-<select
+          <select
             class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-            [(ngModel)]="enrollment.parallel_id">
+            [(ngModel)]="enrollment.parallel_id"
+          >
             <option [ngValue]="null">Seleccionar turno y paralelo</option>
             <option *ngFor="let parallel of parallels" [ngValue]="parallel.id">
-              Cupo: {{ parallel.available }} - {{ parallel.turno }} - {{ parallel.paralelo }}
+              Cupo: {{ parallel.available }} - {{ parallel.turno }} -
+              {{ parallel.paralelo }}
             </option>
           </select>
 
           <div class="mt-2">
-            <label class="block text-sm font-medium text-slate-700">Matrícula</label>
+            <label class="block text-sm font-medium text-slate-700"
+              >Matrícula</label
+            >
             <input
               type="text"
               [ngModel]="enrollment.matricula"
-              (ngModelChange)="enrollment.matricula = $event; onMatriculaInput()"
+              (ngModelChange)="
+                enrollment.matricula = $event; onMatriculaInput()
+              "
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
               [readonly]="!enrollment.career_id"
-              placeholder="Se generará automáticamente al seleccionar carrera">
-            <p class="text-xs text-slate-500 mt-1">Correlativo según la carrera. Puede editarlo manualmente.</p>
+              placeholder="Se generará automáticamente al seleccionar carrera"
+            />
+            <p class="text-xs text-slate-500 mt-1">
+              Correlativo según la carrera. Puede editarlo manualmente.
+            </p>
           </div>
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Tipo de Ingreso
         </h3>
 
         <div class="grid md:grid-cols-3 gap-4">
           <select
             class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-            [(ngModel)]="ingresoType" (change)="onIngresoTypeChange()">
+            [(ngModel)]="ingresoType"
+            (change)="onIngresoTypeChange()"
+          >
             <option value="nuevo">Nuevo Ingreso</option>
             <option value="convalidacion">Convalidaci&oacute;n</option>
           </select>
@@ -287,81 +439,128 @@
           <ng-container *ngIf="ingresoType === 'convalidacion'">
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="convalidation_type" (change)="onConvalidationTypeChange()">
+              [(ngModel)]="convalidation_type"
+              (change)="onConvalidationTypeChange()"
+            >
               <option value="">Seleccionar Tipo</option>
-              <option value="BTH">BTH (Bachiller T&eacute;cnico Human&iacute;stico)</option>
+              <option value="BTH">
+                BTH (Bachiller T&eacute;cnico Human&iacute;stico)
+              </option>
               <option value="Tecnico_Medio">T&eacute;cnico Medio</option>
             </select>
           </ng-container>
         </div>
 
-        <div *ngIf="ingresoType === 'convalidacion' && convalidation_type" class="mt-4">
+        <div
+          *ngIf="ingresoType === 'convalidacion' && convalidation_type"
+          class="mt-4"
+        >
           <p class="text-xs text-slate-500">
-            Nivel de inicio calculado: <strong class="text-blue-600">Nivel {{ getConvalidationStartLevel() }}</strong>
+            Nivel de inicio calculado:
+            <strong class="text-blue-600"
+              >Nivel {{ getConvalidationStartLevel() }}</strong
+            >
           </p>
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Documentos Recibidos
         </h3>
 
         <div class="grid md:grid-cols-3 gap-2">
           <label
-            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 accent-blue-500" [(ngModel)]="enrollment.birth_certificate">
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              class="w-4 h-4 accent-blue-500"
+              [(ngModel)]="enrollment.birth_certificate"
+            />
             Cert. de Nacimiento
           </label>
 
           <label
-            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 accent-blue-500" [(ngModel)]="enrollment.school_diploma">
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              class="w-4 h-4 accent-blue-500"
+              [(ngModel)]="enrollment.school_diploma"
+            />
             T&iacute;tulo de Bachiller
           </label>
 
           <label
-            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 accent-blue-500" [(ngModel)]="enrollment.carnet">
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              class="w-4 h-4 accent-blue-500"
+              [(ngModel)]="enrollment.carnet"
+            />
             Copia de C.I.
           </label>
-
         </div>
       </div>
     </div>
-
   </app-base-modal>
 
   <!-- MODAL: VER DETALLE -->
-  <app-base-modal [isOpen]="viewModalStudent" title="Detalle de estudiante" subtitle="Informaci&oacute;n general" size="lg"
-    confirmText="Aceptar" (confirm)="viewModalStudent = false" [showCancel]="false" >
+  <app-base-modal
+    [isOpen]="viewModalStudent"
+    title="Detalle de estudiante"
+    size="lg"
+    confirmText="Aceptar"
+    (confirm)="viewModalStudent = false"
+    [showCancel]="false"
+    (cancel)="viewModalStudent = false"
+
+  >
     <div class="p-3 space-y-4" *ngIf="selectedStudent">
       <div class="flex items-center justify-between gap-4 flex-wrap">
         <div class="flex items-center gap-4">
           <div
-            class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl font-bold uppercase">
-            {{ selectedStudent.user.name.charAt(0) }}{{ selectedStudent.user.first_lastname.charAt(0) }}
+            class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl font-bold uppercase"
+          >
+            {{ selectedStudent.user.name.charAt(0)
+            }}{{ selectedStudent.user.first_lastname.charAt(0) }}
           </div>
 
           <div>
-            <h2 class="text-xl font-bold text-slate-800">{{ selectedStudent.user.name }} {{ selectedStudent.user.first_lastname }} {{ selectedStudent.user.second_lastname }}</h2>
-            <p class="text-sm text-slate-500">C.I. {{ selectedStudent.user.ci }}</p>
+            <h2 class="text-xl font-bold text-slate-800">
+              {{ selectedStudent.user.name }}
+              {{ selectedStudent.user.first_lastname }}
+              {{ selectedStudent.user.second_lastname }}
+            </h2>
+            <p class="text-sm text-slate-500">
+              C.I. {{ selectedStudent.user.ci }}
+            </p>
           </div>
         </div>
 
         <div class="flex flex-col gap-2">
-          <button (click)="parallelHistoryModal = true"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          <button
+            (click)="parallelHistoryModal = true"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition"
+          >
             <i class="fas fa-arrows-alt-h"></i>
             Cambios de paralelo
           </button>
-          <button (click)="subjectHistoryModal = true"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          <button
+            (click)="subjectHistoryModal = true"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition"
+          >
             <i class="fas fa-book-open"></i>
             Historial académico
           </button>
-          <button (click)="exportAcademicHistory()"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition">
+          <button
+            (click)="exportAcademicHistory()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition"
+          >
             <i class="fas fa-file-excel"></i>
             Imprimir Historial
           </button>
@@ -369,37 +568,59 @@
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Contacto
         </h3>
 
         <div class="grid md:grid-cols-2 gap-4 text-sm">
           <div class="bg-slate-50 p-3 rounded-xl">
             <p class="text-slate-500">Correo</p>
-            <p class="font-semibold text-slate-800">{{ selectedStudent.user.email }}</p>
+            <p class="font-semibold text-slate-800">
+              {{ selectedStudent.user.email }}
+            </p>
           </div>
 
           <div class="bg-slate-50 p-3 rounded-xl">
             <p class="text-slate-500">Celular</p>
-            <p class="font-semibold text-slate-800">{{ selectedStudent.user.cellphone || 'N/A' }}</p>
+            <p class="font-semibold text-slate-800">
+              {{ selectedStudent.user.cellphone || "N/A" }}
+            </p>
           </div>
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Carreras Inscritas
         </h3>
 
         <div class="grid md:grid-cols-2 gap-4 text-sm">
-          <div *ngFor="let career of selectedStudent.student_careers" class="bg-slate-50 p-3 rounded-xl flex justify-between items-center">
+          <div
+            *ngFor="let career of selectedStudent.student_careers"
+            class="bg-slate-50 p-3 rounded-xl flex justify-between items-center"
+          >
             <div>
               <p class="text-slate-500">Carrera</p>
-              <p class="font-semibold text-slate-800 uppercase">{{ career.career.name }}</p>
+              <p class="font-semibold text-slate-800 uppercase">
+                {{ career.career.name }}
+              </p>
               <p class="text-slate-500 mt-1">Matrícula</p>
-              <p class="font-semibold text-blue-600 uppercase">{{ career.matricula }}</p>
+              <p class="font-semibold text-blue-600 uppercase">
+                {{ career.matricula }}
+              </p>
             </div>
-            <span class="px-2 py-1 rounded text-xs" [ngClass]="career.status === 'Activo' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+            <span
+              class="px-2 py-1 rounded text-xs"
+              [ngClass]="
+                career.status === 'Activo'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-red-100 text-red-700'
+              "
+            >
               {{ career.status }}
             </span>
           </div>
@@ -408,27 +629,65 @@
 
       <!-- Talleres Inscritos -->
       <div *ngIf="workshopEnrollments.length > 0">
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-purple-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-purple-500 pl-3"
+        >
           Talleres Inscritos
         </h3>
 
         <div class="space-y-3 text-sm">
-          <div *ngFor="let enrollment of workshopEnrollments" class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div
+            *ngFor="let enrollment of workshopEnrollments"
+            class="bg-slate-50 p-4 rounded-xl border border-slate-200"
+          >
             <div class="flex justify-between items-start">
               <div class="space-y-1">
-                <p class="font-semibold text-slate-800 uppercase">{{ enrollment.edition?.workshop?.name }}</p>
-                <p class="text-slate-500">Edición: <span class="font-medium text-slate-700">{{ enrollment.edition?.name }}</span></p>
-                <p class="text-slate-500">Turno: <span class="font-medium text-slate-700">{{ enrollment.edition?.shift }}</span></p>
-                <p class="text-slate-500">Fecha inscripción: <span class="font-medium text-slate-700">{{ enrollment.enrolled | date:'dd/MM/yyyy' }}</span></p>
-                <p *ngIf="enrollment.edition?.workshop?.description" class="text-slate-500">Descripción: <span class="font-medium text-slate-700">{{ enrollment.edition.workshop.description }}</span></p>
-                <p class="text-slate-500">Código: <span class="font-mono text-xs text-blue-600">{{ enrollment.code }}</span></p>
+                <p class="font-semibold text-slate-800 uppercase">
+                  {{ enrollment.edition?.workshop?.name }}
+                </p>
+                <p class="text-slate-500">
+                  Edición:
+                  <span class="font-medium text-slate-700">{{
+                    enrollment.edition?.name
+                  }}</span>
+                </p>
+                <p class="text-slate-500">
+                  Turno:
+                  <span class="font-medium text-slate-700">{{
+                    enrollment.edition?.shift
+                  }}</span>
+                </p>
+                <p class="text-slate-500">
+                  Fecha inscripción:
+                  <span class="font-medium text-slate-700">{{
+                    enrollment.enrolled | date: "dd/MM/yyyy"
+                  }}</span>
+                </p>
+                <p
+                  *ngIf="enrollment.edition?.workshop?.description"
+                  class="text-slate-500"
+                >
+                  Descripción:
+                  <span class="font-medium text-slate-700">{{
+                    enrollment.edition.workshop.description
+                  }}</span>
+                </p>
+                <p class="text-slate-500">
+                  Código:
+                  <span class="font-mono text-xs text-blue-600">{{
+                    enrollment.code
+                  }}</span>
+                </p>
               </div>
-              <span class="px-2 py-1 rounded text-xs font-semibold"
+              <span
+                class="px-2 py-1 rounded text-xs font-semibold"
                 [ngClass]="{
                   'bg-green-100 text-green-700': enrollment.status === 'Activo',
-                  'bg-blue-100 text-blue-700': enrollment.status === 'Completado',
-                  'bg-red-100 text-red-600': enrollment.status === 'Retirado'
-                }">
+                  'bg-blue-100 text-blue-700':
+                    enrollment.status === 'Completado',
+                  'bg-red-100 text-red-600': enrollment.status === 'Retirado',
+                }"
+              >
                 {{ enrollment.status }}
               </span>
             </div>
@@ -437,88 +696,154 @@
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Documentos Entregados
         </h3>
 
         <div class="grid md:grid-cols-3 gap-4 text-sm">
-
-          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+          <div
+            class="flex items-center justify-between bg-slate-50 p-3 rounded-xl"
+          >
             <span>Cert. de Nacimiento</span>
-            <span [class]="selectedStudent.birth_certificate ? 'text-green-600' : 'text-red-600'" class="font-semibold">
-              {{ selectedStudent.birth_certificate ? '&#10003;' : '&#10007;' }}
+            <span
+              [class]="
+                selectedStudent.birth_certificate
+                  ? 'text-green-600'
+                  : 'text-red-600'
+              "
+              class="font-semibold"
+            >
+              {{ selectedStudent.birth_certificate ? "&#10003;" : "&#10007;" }}
             </span>
           </div>
 
-          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+          <div
+            class="flex items-center justify-between bg-slate-50 p-3 rounded-xl"
+          >
             <span>T&iacute;tulo de Bachiller</span>
-            <span [class]="selectedStudent.school_diploma ? 'text-green-600' : 'text-red-600'" class="font-semibold">
-              {{ selectedStudent.school_diploma ? '&#10003;' : '&#10007;' }}
+            <span
+              [class]="
+                selectedStudent.school_diploma
+                  ? 'text-green-600'
+                  : 'text-red-600'
+              "
+              class="font-semibold"
+            >
+              {{ selectedStudent.school_diploma ? "&#10003;" : "&#10007;" }}
             </span>
           </div>
 
-          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+          <div
+            class="flex items-center justify-between bg-slate-50 p-3 rounded-xl"
+          >
             <span>Copia de C.I.</span>
-            <span [class]="selectedStudent.carnet ? 'text-green-600' : 'text-red-600'" class="font-semibold">
-              {{ selectedStudent.carnet ? '&#10003;' : '&#10007;' }}
+            <span
+              [class]="
+                selectedStudent.carnet ? 'text-green-600' : 'text-red-600'
+              "
+              class="font-semibold"
+            >
+              {{ selectedStudent.carnet ? "&#10003;" : "&#10007;" }}
             </span>
           </div>
-
         </div>
       </div>
-
     </div>
   </app-base-modal>
 
   <!-- MODAL: SEGUIMIENTO DE CAMBIOS DE PARALELO -->
-  <app-base-modal [isOpen]="parallelHistoryModal" title="Cambios de paralelo" subtitle="Seguimiento de cambios de paralelo por carrera y nivel"
-    size="lg" [showFooter]="false" (cancel)="parallelHistoryModal = false">
+  <app-base-modal
+    [isOpen]="parallelHistoryModal"
+    title="Cambios de paralelo"
+    subtitle="Seguimiento de cambios de paralelo por carrera y nivel"
+    size="lg"
+    [showFooter]="false"
+    (cancel)="parallelHistoryModal = false"
+  >
     <div class="p-3">
-      <p class="text-sm text-slate-500 mb-4">El estudiante ha tenido {{ totalParallelChanges }}
-        {{ totalParallelChanges === 1 ? 'cambio de paralelo' : 'cambios de paralelo' }}
+      <p class="text-sm text-slate-500 mb-4">
+        El estudiante ha tenido {{ totalParallelChanges }}
+        {{
+          totalParallelChanges === 1
+            ? "cambio de paralelo"
+            : "cambios de paralelo"
+        }}
         en {{ parallelHistory.length }}
-        {{ parallelHistory.length === 1 ? 'carrera' : 'carreras' }}.</p>
+        {{ parallelHistory.length === 1 ? "carrera" : "carreras" }}.
+      </p>
 
       <div *ngIf="parallelHistory.length; else noHistory" class="space-y-6">
         <div *ngFor="let group of parallelHistory">
-          <h4 class="font-bold text-slate-800 uppercase mb-4 flex items-center gap-2">
+          <h4
+            class="font-bold text-slate-800 uppercase mb-4 flex items-center gap-2"
+          >
             <i class="fas fa-graduation-cap text-blue-600"></i>
             {{ group.career_name }}
           </h4>
 
           <div class="space-y-5">
-            <div *ngFor="let course of group.courses; let first = first; let last = last"
-              class="relative pl-8">
-              <span class="absolute left-[3px] top-1 bottom-[-20px] w-0.5 bg-blue-200"
-                [ngClass]="{ 'opacity-0': last }"></span>
-              <span class="absolute left-0 top-1.5 w-3 h-3 rounded-full bg-blue-500 border-4 border-white shadow -translate-x-1/2"></span>
+            <div
+              *ngFor="
+                let course of group.courses;
+                let first = first;
+                let last = last
+              "
+              class="relative pl-8"
+            >
+              <span
+                class="absolute left-[3px] top-1 bottom-[-20px] w-0.5 bg-blue-200"
+                [ngClass]="{ 'opacity-0': last }"
+              ></span>
+              <span
+                class="absolute left-0 top-1.5 w-3 h-3 rounded-full bg-blue-500 border-4 border-white shadow -translate-x-1/2"
+              ></span>
 
               <div>
                 <p class="font-semibold text-slate-800 uppercase">
                   {{ course.name }}
-                  <span class="text-xs font-normal text-slate-400">- Nivel {{ course.level }}</span>
+                  <span class="text-xs font-normal text-slate-400"
+                    >- Nivel {{ course.level }}</span
+                  >
                 </p>
 
                 <div class="mt-2 space-y-2">
-                  <div *ngFor="let ph of course.changes"
-                    class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  <div
+                    *ngFor="let ph of course.changes"
+                    class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3"
+                  >
                     <div class="flex items-center gap-3">
                       <div>
                         <p class="font-semibold text-slate-800 uppercase">
-                          Paralelo {{ ph.paralelo }} <span class="text-slate-400 font-normal">- {{ ph.turno }}</span>
+                          Paralelo {{ ph.paralelo }}
+                          <span class="text-slate-400 font-normal"
+                            >- {{ ph.turno }}</span
+                          >
                         </p>
-                        <p class="text-xs text-slate-400">{{ ph.changed_at }}</p>
+                        <p class="text-xs text-slate-400">
+                          {{ ph.changed_at }}
+                        </p>
                       </div>
                     </div>
-                    <span *ngIf="ph.active" class="px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-700 shrink-0">
+                    <span
+                      *ngIf="ph.active"
+                      class="px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-700 shrink-0"
+                    >
                       Actual
                     </span>
-                    <span *ngIf="!ph.active" class="px-2 py-1 rounded text-xs font-semibold bg-slate-200 text-slate-500 shrink-0">
+                    <span
+                      *ngIf="!ph.active"
+                      class="px-2 py-1 rounded text-xs font-semibold bg-slate-200 text-slate-500 shrink-0"
+                    >
                       Anterior
                     </span>
                   </div>
 
-                  <p *ngIf="!course.changes.length" class="text-xs text-slate-400 italic pl-2">
+                  <p
+                    *ngIf="!course.changes.length"
+                    class="text-xs text-slate-400 italic pl-2"
+                  >
                     Sin cambios de paralelo en este nivel.
                   </p>
                 </div>
@@ -529,59 +854,100 @@
       </div>
 
       <ng-template #noHistory>
-        <p class="text-sm text-slate-400 text-center py-4">El estudiante no está inscrito en ninguna carrera.</p>
+        <p class="text-sm text-slate-400 text-center py-4">
+          El estudiante no está inscrito en ninguna carrera.
+        </p>
       </ng-template>
     </div>
   </app-base-modal>
 
   <!-- MODAL: HISTORIAL ACADEMICO -->
-  <app-base-modal [isOpen]="subjectHistoryModal" title="Historial académico" subtitle="Materias del estudiante en todos sus estados"
-    size="lg" [showFooter]="false" (cancel)="subjectHistoryModal = false">
+  <app-base-modal
+    [isOpen]="subjectHistoryModal"
+    title="Historial académico"
+    subtitle="Materias del estudiante en todos sus estados"
+    size="lg"
+    [showFooter]="false"
+    (cancel)="subjectHistoryModal = false"
+  >
     <div class="p-3">
-      <p class="text-sm text-slate-500 mb-4">Historial académico por carrera del estudiante.</p>
+      <p class="text-sm text-slate-500 mb-4">
+        Historial académico por carrera del estudiante.
+      </p>
 
-      <div *ngIf="subjectHistoryGroups.length; else noSubjects" class="space-y-6">
+      <div
+        *ngIf="subjectHistoryGroups.length; else noSubjects"
+        class="space-y-6"
+      >
         <div *ngFor="let group of subjectHistoryGroups">
-          <h4 class="font-bold text-slate-800 uppercase mb-2 flex items-center gap-2">
+          <h4
+            class="font-bold text-slate-800 uppercase mb-2 flex items-center gap-2"
+          >
             <i class="fas fa-graduation-cap text-indigo-600"></i>
             {{ group.career_name }}
           </h4>
 
           <div class="flex flex-wrap gap-2 mb-3">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
+            >
               Registradas: {{ group.registered }}
             </span>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"
+            >
               Aprobadas: {{ group.approved }}
             </span>
-            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+            <span
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700"
+            >
               Falta: {{ group.missing }}
             </span>
           </div>
 
-          <div *ngIf="group.subjects.length"
-            class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+          <div
+            *ngIf="group.subjects.length"
+            class="border border-slate-200 rounded-xl overflow-hidden"
+          >
+            <div
+              class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase"
+            >
               <span>Materia</span>
               <span class="text-center">Calificación</span>
               <span class="text-right">Estado</span>
             </div>
             <div class="divide-y divide-slate-100">
-              <div *ngFor="let sh of group.subjects" class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-3 items-center">
+              <div
+                *ngFor="let sh of group.subjects"
+                class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-3 items-center"
+              >
                 <div>
-                  <p class="font-semibold text-slate-800 text-sm uppercase">{{ sh.sigla }} - {{ sh.name }}</p>
-                  <p class="text-xs text-slate-400 uppercase">Nivel {{ sh.level }}</p>
+                  <p class="font-semibold text-slate-800 text-sm uppercase">
+                    {{ sh.sigla }} - {{ sh.name }}
+                  </p>
+                  <p class="text-xs text-slate-400 uppercase">
+                    Nivel {{ sh.level }}
+                  </p>
                 </div>
-                <div class="text-center text-sm"
-                  [ngClass]="sh.status === 'Aprobado' ? 'font-bold text-green-700' : 'text-slate-300'">
-                  {{ sh.status === 'Aprobado' ? (sh.final_grade ?? '—') : '—' }}
+                <div
+                  class="text-center text-sm"
+                  [ngClass]="
+                    sh.status === 'Aprobado'
+                      ? 'font-bold text-green-700'
+                      : 'text-slate-300'
+                  "
+                >
+                  {{ sh.status === "Aprobado" ? (sh.final_grade ?? "—") : "—" }}
                 </div>
                 <div class="text-right">
-                  <span [ngClass]="{
+                  <span
+                    [ngClass]="{
                       'bg-blue-100 text-blue-700': sh.status === 'Registrado',
                       'bg-green-100 text-green-700': sh.status === 'Aprobado',
-                      'bg-amber-100 text-amber-700': sh.status === 'Falta'
-                    }" class="px-3 py-1 rounded-full text-xs font-semibold">
+                      'bg-amber-100 text-amber-700': sh.status === 'Falta',
+                    }"
+                    class="px-3 py-1 rounded-full text-xs font-semibold"
+                  >
                     {{ sh.status }}
                   </span>
                 </div>
@@ -589,57 +955,91 @@
             </div>
           </div>
 
-          <p *ngIf="!group.subjects.length" class="text-xs text-slate-400 italic">
+          <p
+            *ngIf="!group.subjects.length"
+            class="text-xs text-slate-400 italic"
+          >
             Sin materias registradas en esta carrera.
           </p>
         </div>
       </div>
 
       <ng-template #noSubjects>
-        <p class="text-sm text-slate-400 text-center py-4">El estudiante no está inscrito en ninguna carrera.</p>
+        <p class="text-sm text-slate-400 text-center py-4">
+          El estudiante no está inscrito en ninguna carrera.
+        </p>
       </ng-template>
     </div>
   </app-base-modal>
 
   <!-- MODAL: EDITAR ESTUDIANTE (mejorado) -->
-  <app-base-modal [isOpen]="editModalStudent" title="Editar estudiante" subtitle="Informaci&oacute;n general" size="lg"
-    confirmText="Guardar Cambios" cancelText="Cancelar" (confirm)="saveStudent()" (cancel)="editModalStudent = false">
+  <app-base-modal
+    [isOpen]="editModalStudent"
+    title="Editar estudiante"
+    subtitle="Informaci&oacute;n general"
+    size="lg"
+    confirmText="Guardar Cambios"
+    cancelText="Cancelar"
+    (confirm)="saveStudent()"
+    (cancel)="editModalStudent = false"
+  >
     <div class="space-y-6">
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Datos Personales
         </h3>
         <div class="grid md:grid-cols-3 gap-4">
           <app-base-input text="Nombre" [(ngModel)]="enrollment.name" />
-          <app-base-input text="Apellido paterno" [(ngModel)]="enrollment.first_lastname" />
-          <app-base-input text="Apellido Materno" [(ngModel)]="enrollment.second_lastname" />
-          <app-base-input text="C.I." [(ngModel)]="enrollment.ci" [readonly]="true" />
+          <app-base-input
+            text="Apellido paterno"
+            [(ngModel)]="enrollment.first_lastname"
+          />
+          <app-base-input
+            text="Apellido Materno"
+            [(ngModel)]="enrollment.second_lastname"
+          />
+          <app-base-input
+            text="C.I."
+            [(ngModel)]="enrollment.ci"
+            [readonly]="true"
+          />
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Contacto
         </h3>
         <div class="grid md:grid-cols-2 gap-4">
-          <app-base-input text="Correo electr&oacute;nico" [(ngModel)]="enrollment.email" />
+          <app-base-input
+            text="Correo electr&oacute;nico"
+            [(ngModel)]="enrollment.email"
+          />
           <app-base-input text="Celular" [(ngModel)]="enrollment.cellphone" />
         </div>
       </div>
 
       <div>
-        <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Documentos
         </h3>
         <div class="grid md:grid-cols-3 gap-2">
           <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" [(ngModel)]="enrollment.birth_certificate"> Cert. Nacimiento
+            <input type="checkbox" [(ngModel)]="enrollment.birth_certificate" />
+            Cert. Nacimiento
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" [(ngModel)]="enrollment.school_diploma"> T&iacute;tulo Bachiller
+            <input type="checkbox" [(ngModel)]="enrollment.school_diploma" />
+            T&iacute;tulo Bachiller
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" [(ngModel)]="enrollment.carnet"> Copia C.I.
+            <input type="checkbox" [(ngModel)]="enrollment.carnet" /> Copia C.I.
           </label>
         </div>
       </div>
@@ -647,25 +1047,49 @@
   </app-base-modal>
 
   <!-- MODAL: OPCIONES (3 pesta&ntilde;as) -->
-  <app-base-modal [isOpen]="optionModalStudent" title="Opciones del estudiante" size="lg"
-    [showCancel]="false" confirmText="Aceptar" (cancel)="optionModalStudent = false" (confirm)="optionModalStudent = false">
+  <app-base-modal
+    [isOpen]="optionModalStudent"
+    title="Opciones del estudiante"
+    size="lg"
+    [showCancel]="false"
+    confirmText="Aceptar"
+    (cancel)="optionModalStudent = false"
+    (confirm)="optionModalStudent = false"
+  >
     <div *ngIf="selectedStudent">
-
       <!-- Tabs -->
       <div class="flex border-b border-slate-200 mb-6 justify-center">
-        <button class="px-4 py-2 text-sm font-medium transition"
-          [ngClass]="optionTab === 'add-career' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'"
-          (click)="optionTab = 'add-career'">
+        <button
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="
+            optionTab === 'add-career'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-slate-500 hover:text-slate-700'
+          "
+          (click)="optionTab = 'add-career'"
+        >
           <i class="fas fa-plus-circle mr-1"></i> Adicionar Carrera
         </button>
-        <button class="px-4 py-2 text-sm font-medium transition"
-          [ngClass]="optionTab === 'change-parallel' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'"
-          (click)="optionTab = 'change-parallel'">
+        <button
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="
+            optionTab === 'change-parallel'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-slate-500 hover:text-slate-700'
+          "
+          (click)="optionTab = 'change-parallel'"
+        >
           <i class="fas fa-exchange-alt mr-1"></i> Cambiar Paralelo
         </button>
-        <button class="px-4 py-2 text-sm font-medium transition"
-          [ngClass]="optionTab === 'withdraw' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'"
-          (click)="optionTab = 'withdraw'">
+        <button
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="
+            optionTab === 'withdraw'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-slate-500 hover:text-slate-700'
+          "
+          (click)="optionTab = 'withdraw'"
+        >
           <i class="fas fa-user-minus mr-1"></i> Baja / Readmisi&oacute;n
         </button>
       </div>
@@ -673,44 +1097,61 @@
       <!-- TAB 1: ADICIONAR CARRERA -->
       <div *ngIf="optionTab === 'add-career'" class="space-y-4">
         <p class="text-sm text-slate-500 mb-2">
-          Seleccione una carrera para adicionar al estudiante <strong>{{ selectedStudent.user.name }} {{ selectedStudent.user.first_lastname }}</strong>.
+          Seleccione una carrera para adicionar al estudiante
+          <strong
+            >{{ selectedStudent.user.name }}
+            {{ selectedStudent.user.first_lastname }}</strong
+          >.
         </p>
 
         <div class="grid md:grid-cols-3 gap-4 items-end justify-items-center">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Carrera</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Carrera</label
+            >
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="newCareer.career_id" (change)="onNewCareerCareerChange()">
-
+              [(ngModel)]="newCareer.career_id"
+              (change)="onNewCareerCareerChange()"
+            >
               <option [ngValue]="null">Seleccionar Carrera</option>
 
               <option
                 *ngFor="let career of careersForSelect"
                 [ngValue]="career.id"
                 [disabled]="isStudentInCareer(career.id)"
-                class="uppercase">
-
-                {{ career.name }} {{ isStudentInCareer(career.id) ? '(Ya inscrito)' : '' }}
+                class="uppercase"
+              >
+                {{ career.name }}
+                {{ isStudentInCareer(career.id) ? "(Ya inscrito)" : "" }}
               </option>
-
             </select>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Paralelo</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Paralelo</label
+            >
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="newCareer.parallel_id">
+              [(ngModel)]="newCareer.parallel_id"
+            >
               <option [ngValue]="null">Seleccionar turno y paralelo</option>
-              <option *ngFor="let parallel of newCareerParallels" [ngValue]="parallel.id">
-                Cupo: {{ parallel.available }} - {{ parallel.turno }} - {{ parallel.paralelo }}
+              <option
+                *ngFor="let parallel of newCareerParallels"
+                [ngValue]="parallel.id"
+              >
+                Cupo: {{ parallel.available }} - {{ parallel.turno }} -
+                {{ parallel.paralelo }}
               </option>
             </select>
           </div>
 
           <div>
-            <button class="bg-blue-500 hover:bg-blue:600 px-4 py-2 text-sm rounded-lg text-white" (click)="addCareer()">
+            <button
+              class="bg-blue-500 hover:bg-blue:600 px-4 py-2 text-sm rounded-lg text-white"
+              (click)="addCareer()"
+            >
               <i class="fas fa-plus"></i> Adicionar
             </button>
           </div>
@@ -718,10 +1159,14 @@
 
         <div class="grid md:grid-cols-3 gap-4 items-end">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Ingreso</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Tipo de Ingreso</label
+            >
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="newCareerIngresoType" (change)="onNewCareerIngresoTypeChange()">
+              [(ngModel)]="newCareerIngresoType"
+              (change)="onNewCareerIngresoTypeChange()"
+            >
               <option value="nuevo">Nuevo Ingreso</option>
               <option value="convalidacion">Convalidaci&oacute;n</option>
             </select>
@@ -729,10 +1174,14 @@
 
           <ng-container *ngIf="newCareerIngresoType === 'convalidacion'">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Convalidaci&oacute;n</label>
+              <label class="block text-sm font-medium text-slate-700 mb-1"
+                >Tipo de Convalidaci&oacute;n</label
+              >
               <select
                 class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-                [(ngModel)]="newCareerConvalidationType" (change)="onNewCareerConvalidationTypeChange()">
+                [(ngModel)]="newCareerConvalidationType"
+                (change)="onNewCareerConvalidationTypeChange()"
+              >
                 <option value="">Seleccionar Tipo</option>
                 <option value="BTH">BTH</option>
                 <option value="Tecnico_Medio">T&eacute;cnico Medio</option>
@@ -741,9 +1190,18 @@
           </ng-container>
         </div>
 
-        <div *ngIf="newCareerIngresoType === 'convalidacion' && newCareerConvalidationType" class="mt-2">
+        <div
+          *ngIf="
+            newCareerIngresoType === 'convalidacion' &&
+            newCareerConvalidationType
+          "
+          class="mt-2"
+        >
           <p class="text-xs text-slate-500">
-            Nivel de inicio calculado: <strong class="text-blue-600">Nivel {{ getNewCareerConvalidationStartLevel() }}</strong>
+            Nivel de inicio calculado:
+            <strong class="text-blue-600"
+              >Nivel {{ getNewCareerConvalidationStartLevel() }}</strong
+            >
           </p>
         </div>
 
@@ -758,12 +1216,24 @@
           Seleccione una carrera del estudiante y luego el nuevo paralelo.
         </p>
 
-        <div *ngIf="changeParallelCurrent" class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 flex items-center justify-between">
+        <div
+          *ngIf="changeParallelCurrent"
+          class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 flex items-center justify-between"
+        >
           <div>
-            <p class="text-xs font-medium text-blue-500 uppercase tracking-wide">Paralelo actual</p>
+            <p
+              class="text-xs font-medium text-blue-500 uppercase tracking-wide"
+            >
+              Paralelo actual
+            </p>
             <p class="font-semibold text-slate-800">
-              <span class="uppercase">{{ changeParallelCurrent.paralelo }}</span> - {{ changeParallelCurrent.turno }}
-              <span class="text-xs text-slate-400 font-normal">({{ changeParallelCurrent.course_name }})</span>
+              <span class="uppercase">{{
+                changeParallelCurrent.paralelo
+              }}</span>
+              - {{ changeParallelCurrent.turno }}
+              <span class="text-xs text-slate-400 font-normal"
+                >({{ changeParallelCurrent.course_name }})</span
+              >
             </p>
           </div>
           <i class="fas fa-user-check text-blue-600 text-xl"></i>
@@ -771,34 +1241,54 @@
 
         <div class="grid md:grid-cols-3 gap-4 items-end justify-items-center">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Carrera</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Carrera</label
+            >
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="changeParallelCareerId" (change)="onCareerForParallelChange()">
+              [(ngModel)]="changeParallelCareerId"
+              (change)="onCareerForParallelChange()"
+            >
               <option [ngValue]="null">Seleccionar Carrera</option>
-              <option *ngFor="let sc of studentCareers" [ngValue]="sc.career?.id || sc.career_id" class="uppercase">
-                {{ sc.career?.name || 'Carrera #' + (sc.career_id || sc.career?.id) }}
+              <option
+                *ngFor="let sc of studentCareers"
+                [ngValue]="sc.career?.id || sc.career_id"
+                class="uppercase"
+              >
+                {{
+                  sc.career?.name ||
+                    "Carrera #" + (sc.career_id || sc.career?.id)
+                }}
               </option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nuevo Paralelo</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >Nuevo Paralelo</label
+            >
             <select
               class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
-              [(ngModel)]="changeParallelId">
+              [(ngModel)]="changeParallelId"
+            >
               <option [ngValue]="null">Seleccionar turno y paralelo</option>
-              <option *ngFor="let parallel of changeParallels" [ngValue]="parallel.id">
-
-                Cupo: {{ parallel.available }} - {{ parallel.turno }} - {{ parallel.paralelo }}
+              <option
+                *ngFor="let parallel of changeParallels"
+                [ngValue]="parallel.id"
+              >
+                Cupo: {{ parallel.available }} - {{ parallel.turno }} -
+                {{ parallel.paralelo }}
               </option>
             </select>
           </div>
           <div>
             <div class="flex justify-end pt-4">
-            <button class="bg-blue-500 hover:bg-blue:600 px-4 py-2 text-sm rounded-lg text-white" (click)="saveChangeParallel()">
-              <i class="fas fa-exchange-alt"></i> Cambiar Paralelo
-            </button>
-              </div>
+              <button
+                class="bg-blue-500 hover:bg-blue:600 px-4 py-2 text-sm rounded-lg text-white"
+                (click)="saveChangeParallel()"
+              >
+                <i class="fas fa-exchange-alt"></i> Cambiar Paralelo
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -806,39 +1296,63 @@
       <!-- TAB 3: BAJA / READMISI&Oacute;N -->
       <div *ngIf="optionTab === 'withdraw'" class="space-y-4">
         <p class="text-sm text-slate-500 mb-2">
-          Carreras del estudiante <strong>{{ selectedStudent.user.name }} {{ selectedStudent.user.first_lastname }}</strong>:
+          Carreras del estudiante
+          <strong
+            >{{ selectedStudent.user.name }}
+            {{ selectedStudent.user.first_lastname }}</strong
+          >:
         </p>
 
-        <div *ngIf="studentCareers.length === 0" class="text-center py-6 text-slate-400">
+        <div
+          *ngIf="studentCareers.length === 0"
+          class="text-center py-6 text-slate-400"
+        >
           Cargando carreras del estudiante...
         </div>
 
-        <div *ngFor="let sc of studentCareers" class="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div
+          *ngFor="let sc of studentCareers"
+          class="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200"
+        >
           <div>
-            <p class="font-semibold text-slate-800 uppercase">{{ sc.career?.name || 'Carrera #' + (sc.career_id || sc.career?.id) }}</p>
-            <span class="px-2 py-0.5 rounded text-xs font-medium"
-              [ngClass]="sc.status === 'Activo' ? 'bg-green-100 text-green-700' : (sc.status === 'Egresado' ? 'bg-sky-100 text-sky-700' : 'bg-red-100 text-red-700')">
-              {{ sc.status || 'Activo' }}
+            <p class="font-semibold text-slate-800 uppercase">
+              {{
+                sc.career?.name || "Carrera #" + (sc.career_id || sc.career?.id)
+              }}
+            </p>
+            <span
+              class="px-2 py-0.5 rounded text-xs font-medium"
+              [ngClass]="
+                sc.status === 'Activo'
+                  ? 'bg-green-100 text-green-700'
+                  : sc.status === 'Egresado'
+                    ? 'bg-sky-100 text-sky-700'
+                    : 'bg-red-100 text-red-700'
+              "
+            >
+              {{ sc.status || "Activo" }}
             </span>
           </div>
           <div>
-            <button *ngIf="sc.status !== 'Inactivo' && sc.status !== 'Egresado'"
+            <button
+              *ngIf="sc.status !== 'Inactivo' && sc.status !== 'Egresado'"
               class="px-3 py-1.5 mx-2 text-xs font-medium bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
-              (click)="confirmWithdraw(sc.career?.id || sc.career_id)">
+              (click)="confirmWithdraw(sc.career?.id || sc.career_id)"
+            >
               <i class="fas fa-user-minus mr-1"></i> Dar de Baja
             </button>
-            <button *ngIf="sc.status === 'Suspendido'"
+            <button
+              *ngIf="sc.status === 'Suspendido'"
               class="px-3 py-1.5 text-xs font-medium bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
-              (click)="reinstate(sc.career?.id || sc.career_id)">
+              (click)="reinstate(sc.career?.id || sc.career_id)"
+            >
               <i class="fas fa-user-check mr-1"></i> Readmitir
             </button>
           </div>
         </div>
       </div>
-
     </div>
   </app-base-modal>
-
 
   <app-base-modal-confirm
     [isOpen]="modalConfirmBajaReadmision"
@@ -848,7 +1362,25 @@
     cancelText="Cancelar"
     [loading]="saving"
     (confirm)="withdraw()"
-    (cancel)="modalConfirmBajaReadmision = false">
+    (cancel)="modalConfirmBajaReadmision = false"
+  >
   </app-base-modal-confirm>
 
+  <app-base-modal-confirm
+    [isOpen]="modalConfirmToggleStatus"
+    [title]="studentToToggleStatus?.user?.status ? 'Bloquear estudiante' : 'Activar estudiante'"
+    [message]="toggleStatusMessage"
+    [confirmText]="studentToToggleStatus?.user?.status ? 'Bloquear' : 'Activar'"
+    cancelText="Cancelar"
+    [loading]="saving"
+    [icon]="studentToToggleStatus?.user?.status
+      ? 'fa-solid fa-lock text-4xl text-rose-600'
+      : 'fa-solid fa-lock-open text-4xl text-emerald-600'"
+    [confirmClass]="studentToToggleStatus?.user?.status
+      ? 'bg-rose-600 hover:bg-rose-700'
+      : 'bg-emerald-600 hover:bg-emerald-700'"
+    (confirm)="toggleStatus()"
+    (cancel)="modalConfirmToggleStatus = false; studentToToggleStatus = null"
+  >
+  </app-base-modal-confirm>
 </div>

@@ -87,10 +87,14 @@
             <td class="p-4 text-center font-semibold text-blue-700">Bs. {{ concept.amount }}</td>
             <td class="p-4">
               <div class="flex justify-center gap-2">
-                <button (click)="confirmDelete(concept)" title="Eliminar"
-                  class="bg-rose-500 text-white px-2 py-1.5 rounded-lg hover:bg-rose-400 transition">
-                  <i class="text-sm fas fa-trash"></i>
-                </button>
+
+                <app-button
+                  title="Eliminar"
+                  variant="delete"
+                  icon="fas fa-trash"
+                  (click)="confirmDelete(concept)"
+                ></app-button>
+
               </div>
             </td>
           </tr>

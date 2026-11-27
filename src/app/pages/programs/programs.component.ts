@@ -49,6 +49,9 @@ export class ProgramsComponent {
   confirmDeleteOpen = false;
   careerToDelete: any = null;
   deletingCareer = false;
+  confirmToggleOpen = false;
+  careerToToggle: any = null;
+  togglingCareer = false;
   subjectModalOpen = false;
   subjectModalMode: 'create' | 'edit' = 'create';
   editingSubject: any = null;
@@ -144,18 +147,35 @@ export class ProgramsComponent {
     this.resetForm();
   }
 
-  toggleCareerStatus(career: any) {
-    this.deletingCareer = true;
+  get toggleStatusMessage(): string {
+    return this.careerToToggle?.status
+      ? '¿Bloquear acceso a esta carrera?'
+      : '¿Activar acceso a esta carrera?';
+  }
+
+  confirmToggleCareerStatus(career: any) {
+    this.careerToToggle = career;
+    this.confirmToggleOpen = true;
+  }
+
+  toggleCareerStatus() {
+    const career = this.careerToToggle;
+    if (!career) return;
+
+    this.togglingCareer = true;
     this.careerService.toggleStatus(career.id).subscribe({
       next: (response) => {
-        this.deletingCareer = false;
+        this.togglingCareer = false;
         career.status = response.status;
         this.toast.success( 'Estado actualizado correctamente.');
         this.loadCareers();
+        this.confirmToggleOpen = false;
+        this.careerToToggle = null;
       },
       error: (error) => {
-        this.deletingCareer = false;
+        this.togglingCareer = false;
         this.toast.error('No se pudo cambiar el estado de la carrera.');
+        this.confirmToggleOpen = false;
       },
     });
   }

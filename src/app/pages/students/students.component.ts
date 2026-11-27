@@ -496,11 +496,15 @@ export class StudentsComponent {
     return this.subjectHistoryGroups.reduce((acc: number, g: any) => acc + g.missing, 0);
   }
 
+  downloadingStudentId: number | null = null;
+
   exportAcademicHistory(careerId?: number) {
     if (!this.selectedStudent) return;
 
+    this.downloadingStudentId = this.selectedStudent.id;
     this.studentService.exportAcademicHistory(this.selectedStudent.id, careerId).subscribe({
       next: (blob) => {
+        this.downloadingStudentId = null;
         const a = window.document.createElement('a');
         a.href = window.URL.createObjectURL(blob);
         const nombre = this.selectedStudent.user.first_lastname + '_' +
@@ -512,6 +516,7 @@ export class StudentsComponent {
         this.toast.success('Historial académico descargado correctamente');
       },
       error: () => {
+        this.downloadingStudentId = null;
         this.toast.error('Error al descargar el historial académico');
       }
     });
@@ -765,21 +770,37 @@ export class StudentsComponent {
   }
 
   // ── Toggle status (bloquear/activar acceso al sistema) ───────────────────
-  confirmToggleStatus(student: any): void {
-    const action = student.user.status ? '¿Bloquear acceso a este estudiante?' : '¿Activar acceso a este estudiante?';
-    if (confirm(action)) {
-      this.toggleStatus(student);
-    }
+  modalConfirmToggleStatus = false;
+  studentToToggleStatus: any | null = null;
+
+  get toggleStatusMessage(): string {
+    return this.studentToToggleStatus?.user?.status
+      ? '¿Bloquear acceso a este estudiante?'
+      : '¿Activar acceso a este estudiante?';
   }
 
-  toggleStatus(student: any): void {
+  confirmToggleStatus(student: any): void {
+    this.studentToToggleStatus = student;
+    this.modalConfirmToggleStatus = true;
+  }
+
+  toggleStatus(): void {
+    const student = this.studentToToggleStatus;
+    if (!student) return;
+
+    this.saving = true;
     this.studentService.toggleStatus(student.id).subscribe({
       next: (res) => {
         student.user.status = res.status;
         this.toast.success(res.message);
+        this.saving = false;
+        this.modalConfirmToggleStatus = false;
+        this.studentToToggleStatus = null;
       },
       error: (e) => {
         this.toast.error(e.error?.message || 'Error al cambiar el estado del estudiante');
+        this.saving = false;
+        this.modalConfirmToggleStatus = false;
       },
     });
   }

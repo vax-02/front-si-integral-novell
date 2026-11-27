@@ -1,7 +1,8 @@
 <div class="space-y-8">
-
   <!-- HEADER -->
-  <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
+  <div
+    class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center"
+  >
     <!-- TEXTO -->
     <div>
       <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-800">
@@ -13,14 +14,19 @@
     </div>
     <!-- BOTÓN -->
     <div class="self-start sm:self-auto">
-      <app-button icon="fas fa-plus px-2" type="primary" (click)="openCreateModal()">
+      <app-button
+        icon="fas fa-plus px-2"
+        type="primary"
+        (click)="openCreateModal()"
+      >
       </app-button>
     </div>
   </div>
   <!-- TARJETAS RESUMEN -->
   <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-
-    <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100">
+    <div
+      class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100"
+    >
       <p class="text-xs sm:text-sm text-slate-500">Administradores</p>
       <div class="mt-1">
         <h3 class="text-lg sm:text-2xl font-bold text-blue-700">
@@ -29,7 +35,9 @@
       </div>
     </div>
 
-    <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100">
+    <div
+      class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100"
+    >
       <p class="text-xs sm:text-sm text-slate-500">Secretarias</p>
       <div class="mt-1">
         <h3 class="text-lg sm:text-2xl font-bold text-blue-700">
@@ -38,7 +46,9 @@
       </div>
     </div>
 
-    <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100">
+    <div
+      class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100"
+    >
       <p class="text-xs sm:text-sm text-slate-500">Docentes</p>
       <div class="mt-1">
         <h3 class="text-lg sm:text-2xl font-bold text-blue-700">
@@ -47,7 +57,9 @@
       </div>
     </div>
 
-    <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100">
+    <div
+      class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-blue-100"
+    >
       <p class="text-xs sm:text-sm text-slate-500">Estudiantes</p>
       <div class="mt-1">
         <h3 class="text-lg sm:text-2xl font-bold text-blue-700">
@@ -58,34 +70,44 @@
   </div>
 
   <!-- FILTROS -->
-  <div class="bg-white p-2 sm:p-6 rounded-2xl shadow-sm border border-slate-200 
-            grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-4">
-
-    <input [(ngModel)]="search" (ngModelChange)="onSearchChange()" placeholder="Buscar por nombre o email..." class="border border-slate-200 rounded-lg px-3 py-2 sm:px-4 sm:py-2 
-           focus:ring-2 focus:ring-blue-400 outline-none lg:col-span-1">
+  <div
+    class="bg-white p-2 sm:p-6 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-4"
+  >
+    <input
+      [(ngModel)]="search"
+      (ngModelChange)="onSearchChange()"
+      placeholder="Buscar por nombre o email..."
+      class="border border-slate-200 rounded-lg px-3 py-2 sm:px-4 sm:py-2 focus:ring-2 focus:ring-blue-400 outline-none lg:col-span-1"
+    />
 
     <div class="lg:col-span-1">
-      <app-button label="Filtrar" variant="secondary" [fullWidth]="true" (click)="loadUsers()">
+      <app-button
+        label="Filtrar"
+        variant="secondary"
+        [fullWidth]="true"
+        (click)="loadUsers()"
+      >
       </app-button>
     </div>
-
   </div>
 
   <!-- TABLA DE USUARIOS -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
+  >
     <!-- HEADER -->
     <div
-      class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 sm:p-6 border-b border-slate-200">
+      class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 sm:p-6 border-b border-slate-200"
+    >
       <span class="font-semibold text-slate-700">Listado de Usuarios</span>
-      <span class="text-xs text-slate-400">{{ totalUsers }} usuarios registrados</span>
+      <span class="text-xs text-slate-400"
+        >{{ totalUsers }} usuarios registrados</span
+      >
     </div>
 
     <!-- TABLE WRAPPER RESPONSIVE -->
     <div class="overflow-x-auto">
-
       <table class="w-full min-w-[900px] text-sm">
-
         <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
           <tr>
             <th class="p-3 sm:p-4 text-left">Nombre Completo</th>
@@ -97,66 +119,89 @@
         </thead>
 
         <tbody class="divide-y divide-slate-100">
-
           <ng-container *ngIf="!loading">
             <tr *ngFor="let user of users" class="hover:bg-slate-50 transition">
+              <td class="p-3 sm:p-4">
+                <div class="font-semibold text-slate-700">
+                  {{ user.name }} {{ user.first_lastname }}
+                  {{ user.second_lastname }}
+                </div>
+                <div class="text-xs text-slate-400">{{ user.email }}</div>
+              </td>
 
-            <td class="p-3 sm:p-4">
-              <div class="font-semibold text-slate-700">{{ user.name }} {{ user.first_lastname }}
-                {{ user.second_lastname }}</div>
-              <div class="text-xs text-slate-400">{{ user.email }}</div>
-            </td>
+              <td class="p-3 sm:p-4 text-center">
+                {{ user.cellphone ? user.cellphone : "No definido" }}
+              </td>
 
-            <td class="p-3 sm:p-4 text-center">{{ user.cellphone ? user.cellphone : 'No definido' }}</td>
+              <td class="p-3 sm:p-4 text-center">
+                <span
+                  *ngFor="let rol of user.roles"
+                  class="bg-blue-100 text-blue-600 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold uppercase"
+                >
+                  {{ rol.name }}
+                </span>
 
-            <td class="p-3 sm:p-4 text-center">
-              <span *ngFor="let rol of user.roles"
-                class="bg-blue-100 text-blue-600 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold uppercase">
-                {{ rol.name }}
-              </span>
+                <span
+                  *ngIf="!user.roles || user.roles.length === 0"
+                  class="bg-blue-100 text-blue-600 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold uppercase"
+                >
+                  Sin roles
+                </span>
+              </td>
+              <td class="p-3 sm:p-4 text-center">
+                <span
+                  class="px-2 sm:px-3 py-1 rounded-full text-xs font-semibold"
+                  [ngClass]="{
+                    'bg-emerald-100 text-emerald-600': user.status,
+                    'bg-rose-100 text-rose-600': !user.status,
+                  }"
+                >
+                  {{ user.status ? "Activo" : "Bloqueado" }}
+                </span>
+              </td>
 
-              <span *ngIf="!user.roles || user.roles.length === 0"
-                class="bg-blue-100 text-blue-600 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold uppercase">
-                Sin roles
-              </span>
-            </td>
-            <td class="p-3 sm:p-4 text-center">
-              <span class="px-2 sm:px-3 py-1 rounded-full text-xs font-semibold" [ngClass]="{
-      'bg-emerald-100 text-emerald-600': user.status,
-      'bg-rose-100 text-rose-600': !user.status
-    }">
-                {{ user.status ? 'Activo' : 'Bloqueado' }}
-              </span>
-            </td>
+              <!-- ACCIONES RESPONSIVE -->
+              <td class="p-3 sm:p-4 text-center">
+                <div
+                  class="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center"
+                >
+                  <app-button
+                    title="Editar"
+                    variant="edit"
+                    icon="fas fa-edit"
+                    (click)="openEditModal(user)"
+                  ></app-button>
 
-            <!-- ACCIONES RESPONSIVE -->
-            <td class="p-3 sm:p-4 text-center">
-<div class="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center">
+                  <app-button
+                    [variant]="user.status ? 'danger-solid' : 'success-solid'"
+                    [title]="user.status ? 'Bloquear' : 'Activar'"
+                    [loading]="loadingToggle && userToToggle?.id === user.id"
+                    (click)="confirmToggleUserStatus(user)"
+                  >
+                    <i
+                      class="fas"
+                      [class.fa-lock]="user.status"
+                      [class.fa-unlock]="!user.status"
+                    ></i>
+                  </app-button>
 
+                  <app-button
+                    title="Roles"
+                    variant="options"
+                    icon="fa-solid fa-users-gear"
+                    (click)="openManageRoles(user)"
+                  ></app-button>
 
-                <button (click)="openEditModal(user)" title="Editar"
-                  class="bg-amber-500 text-white px-2 rounded-lg hover:bg-amber-300 hover:border-3 hover:border-amber-500 transition">
-                  <i class="text-lg fas fa-edit"></i>
-                </button>
+                  <app-button
+                    title="Restablecer contraseña"
+                    variant="success-solid"
+                    icon="fa-solid fa-key fa-rotate-90"
+                    (click)="openResetPasswordModal(user)"
+                  ></app-button>
 
-                <button (click)="toggleUserStatus(user.id)" [ngClass]="user.status 
-    ? 'bg-rose-500 text-white hover:bg-rose-600'
-    : 'bg-green-500 text-white hover:bg-green-600'" class="px-2 rounded-lg  transition"
-                  title="{{ user.status ? 'Bloquear' : 'Desbloquear' }}">
-                  <i class="text-lg fas" [ngClass]="user.status ? 'fa-unlock' : 'fa-lock'"></i>
-                </button>
-
-                <button (click)="openManageRoles(user)" title="Roles"
-                  class="bg-blue-500 text-white px-2 rounded-lg hover:bg-blue-300 hover:border-3 hover:border-blue-500 transition">
-                  <i class="fa-solid fa-users-gear"></i>
-                </button>
-                <button (click)="openResetPasswordModal(user)" title="Resetear Contraseña"
-                  class="bg-green-500 text-white px-2 rounded-lg hover:bg-green-300 hover:border-3 hover:border-green-500 transition">
-                  <i class="fa-solid fa-key fa-rotate-90"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
+                </div>
+              </td>
+            </tr>
           </ng-container>
 
           <!-- Loading: skeleton -->
@@ -190,23 +235,24 @@
               </td>
             </tr>
           </ng-container>
-
         </tbody>
       </table>
     </div>
 
-
     <!-- PAGINACIÓN -->
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-slate-200">
-
+    <div
+      class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-slate-200"
+    >
       <p class="text-xs text-slate-500">
         Mostrando {{ from }} - {{ to }} de {{ totalUsers }} usuarios
       </p>
 
       <div class="flex gap-2">
-
-        <button (click)="previousPage()" [disabled]="currentPage === 1"
-          class="px-3 py-1 border rounded disabled:opacity-50">
+        <button
+          (click)="previousPage()"
+          [disabled]="currentPage === 1"
+          class="px-3 py-1 border rounded disabled:opacity-50"
+        >
           Anterior
         </button>
 
@@ -214,134 +260,225 @@
           {{ currentPage }}
         </span>
 
-        <button (click)="nextPage()" [disabled]="currentPage === lastPage"
-          class="px-3 py-1 border rounded disabled:opacity-50">
+        <button
+          (click)="nextPage()"
+          [disabled]="currentPage === lastPage"
+          class="px-3 py-1 border rounded disabled:opacity-50"
+        >
           Siguiente
         </button>
-
       </div>
     </div>
-
-
   </div>
 
-
-  <app-base-modal [isOpen]="userModalCreate" [loading]="loadingModal" [title]="modalTitle" size="md"
-    [confirmText]="confirmText" cancelText="Cancelar" (confirm)="save()" (cancel)="cancel()">
+  <app-base-modal
+    [isOpen]="userModalCreate"
+    [loading]="loadingModal"
+    [title]="modalTitle"
+    size="md"
+    [confirmText]="confirmText"
+    cancelText="Cancelar"
+    (confirm)="save()"
+    (cancel)="cancel()"
+  >
     <form [formGroup]="form">
       <div class="space-y-6">
         <div>
-          <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+          <h3
+            class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+          >
             Datos Personales
           </h3>
 
           <div class="grid md:grid-cols-3 gap-4">
             <div class="space-y-1">
               <app-base-input text="Nombre" formControlName="nombre" />
-              <p class="text-rose-600 text-xs" *ngIf="f['nombre'].invalid && f['nombre'].touched">
-                <span *ngIf="f['nombre'].errors?.['required']">El nombre es obligatorio.</span>
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['nombre'].invalid && f['nombre'].touched"
+              >
+                <span *ngIf="f['nombre'].errors?.['required']"
+                  >El nombre es obligatorio.</span
+                >
               </p>
             </div>
             <div class="space-y-1">
-              <app-base-input text="Apellido paterno" formControlName="apellido_paterno" />
-              <p class="text-rose-600 text-xs" *ngIf="f['apellido_paterno'].invalid && f['apellido_paterno'].touched">
-                <span *ngIf="f['apellido_paterno'].errors?.['required']">El apellido paterno es obligatorio.</span>
+              <app-base-input
+                text="Apellido paterno"
+                formControlName="apellido_paterno"
+              />
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="
+                  f['apellido_paterno'].invalid && f['apellido_paterno'].touched
+                "
+              >
+                <span *ngIf="f['apellido_paterno'].errors?.['required']"
+                  >El apellido paterno es obligatorio.</span
+                >
               </p>
             </div>
-            <app-base-input text="Apellido Materno" formControlName="apellido_materno" />
+            <app-base-input
+              text="Apellido Materno"
+              formControlName="apellido_materno"
+            />
             <div class="space-y-1">
-              <app-base-input text="C.I." formControlName="ci" [disabled]="editingUserId != null" />
-              <p class="text-rose-600 text-xs" *ngIf="f['ci'].invalid && f['ci'].touched">
-                <span *ngIf="f['ci'].errors?.['required']">El CI es obligatorio.</span>
+              <app-base-input
+                text="C.I."
+                formControlName="ci"
+                [disabled]="editingUserId != null"
+              />
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['ci'].invalid && f['ci'].touched"
+              >
+                <span *ngIf="f['ci'].errors?.['required']"
+                  >El CI es obligatorio.</span
+                >
                 <span
-                  *ngIf="f['ci'].errors?.['pattern'] || f['ci'].errors?.['minlength'] || f['ci'].errors?.['maxlength']">
+                  *ngIf="
+                    f['ci'].errors?.['pattern'] ||
+                    f['ci'].errors?.['minlength'] ||
+                    f['ci'].errors?.['maxlength']
+                  "
+                >
                   El CI debe ser numérico y tener entre 5 y 12 dígitos.
                 </span>
               </p>
-              <p class="text-rose-600 text-xs" *ngIf="f['ci'].errors?.['ciExists']">
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['ci'].errors?.['ciExists']"
+              >
                 El C.I. ya fue registrado.
               </p>
             </div>
 
             <div *ngIf="editingUserId == null" class="space-y-1">
-              <select formControlName="role_id" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+              <select
+                formControlName="role_id"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300"
+              >
                 <option [ngValue]="null">Seleccione un rol</option>
                 <option [value]="roles.ADMIN.id">{{ roles.ADMIN.name }}</option>
-                <option [value]="roles.SECRETARIA.id">{{ roles.SECRETARIA.name }}</option>
+                <option [value]="roles.SECRETARIA.id">
+                  {{ roles.SECRETARIA.name }}
+                </option>
               </select>
-              <p class="text-rose-600 text-xs" *ngIf="f['role_id'].invalid && f['role_id'].touched">
-                <span *ngIf="f['role_id'].errors?.['required']">El rol es obligatorio.</span>
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['role_id'].invalid && f['role_id'].touched"
+              >
+                <span *ngIf="f['role_id'].errors?.['required']"
+                  >El rol es obligatorio.</span
+                >
               </p>
             </div>
           </div>
         </div>
         <div>
-          <h3 class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+          <h3
+            class="text-md font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+          >
             Contacto
           </h3>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="space-y-1">
-              <app-base-input text="Correo electrónico" formControlName="email" />
-              <p class="text-rose-600 text-xs" *ngIf="f['email'].invalid && f['email'].touched">
-                <span *ngIf="f['email'].errors?.['required']">El correo es obligatorio.</span>
-                <span *ngIf="f['email'].errors?.['email']">El correo no tiene un formato válido.</span>
+              <app-base-input
+                text="Correo electrónico"
+                formControlName="email"
+              />
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['email'].invalid && f['email'].touched"
+              >
+                <span *ngIf="f['email'].errors?.['required']"
+                  >El correo es obligatorio.</span
+                >
+                <span *ngIf="f['email'].errors?.['email']"
+                  >El correo no tiene un formato válido.</span
+                >
               </p>
             </div>
             <div class="space-y-1">
               <app-base-input text="Celular" formControlName="celular" />
-              <p class="text-rose-600 text-xs" *ngIf="f['celular'].invalid && f['celular'].touched">
+              <p
+                class="text-rose-600 text-xs"
+                *ngIf="f['celular'].invalid && f['celular'].touched"
+              >
                 <span
-                  *ngIf="f['celular'].errors?.['pattern'] || f['celular'].errors?.['minlength'] || f['celular'].errors?.['maxlength']">
+                  *ngIf="
+                    f['celular'].errors?.['pattern'] ||
+                    f['celular'].errors?.['minlength'] ||
+                    f['celular'].errors?.['maxlength']
+                  "
+                >
                   El celular debe ser numérico y tener 8 dígitos.
                 </span>
               </p>
             </div>
           </div>
         </div>
-
       </div>
     </form>
   </app-base-modal>
 
-  <app-base-modal [isOpen]="modalRoles" [loading]="loadingModal" title="Gestión de roles"
-    [subtitle]="subtitleModalRoles" size="md" confirmText="Guardar" cancelText="Cancelar" (confirm)="changeRoles()"
-    (cancel)="modalRoles = false">
+  <app-base-modal
+    [isOpen]="modalRoles"
+    [loading]="loadingModal"
+    title="Gestión de roles"
+    [subtitle]="subtitleModalRoles"
+    size="md"
+    confirmText="Guardar"
+    cancelText="Cancelar"
+    (confirm)="changeRoles()"
+    (cancel)="modalRoles = false"
+  >
     <form [formGroup]="form">
       <div class="space-y-4">
-        <h2 class="text-md font-semibold text-slate-700 border-l-4 border-blue-500 pl-2">
+        <h2
+          class="text-md font-semibold text-slate-700 border-l-4 border-blue-500 pl-2"
+        >
           Roles
         </h2>
         <div class="grid grid-cols-2 gap-2">
-
-          <div *ngFor="let role of RolesList" class="flex items-center justify-between px-3 py-2 rounded-md border text-xs"
-            [ngClass]="hasRole(role.id)
-        ? 'bg-green-50 border-green-300'
-        : 'bg-gray-50 border-gray-200'">
-
+          <div
+            *ngFor="let role of RolesList"
+            class="flex items-center justify-between px-3 py-2 rounded-md border text-xs"
+            [ngClass]="
+              hasRole(role.id)
+                ? 'bg-green-50 border-green-300'
+                : 'bg-gray-50 border-gray-200'
+            "
+          >
             <div class="flex items-center gap-2">
-              <span [ngClass]="hasRole(role.id)
-            ? 'text-green-700 font-medium'
-            : 'text-gray-500'">
+              <span
+                [ngClass]="
+                  hasRole(role.id)
+                    ? 'text-green-700 font-medium'
+                    : 'text-gray-500'
+                "
+              >
                 {{ role.name }}
               </span>
-
             </div>
 
-            <button (click)="toggleRole(role)" class="text-[10px] px-2 py-1 rounded transition bg-blue-100 text-red-600">
-
-              <i class="fa-solid text-xs" [ngClass]="hasRole(role.id)
-            ? 'fa-circle-check text-green-600'
-            : 'fa-circle text-gray-400'">
+            <button
+              (click)="toggleRole(role)"
+              class="text-[10px] px-2 py-1 rounded transition bg-blue-100 text-red-600"
+            >
+              <i
+                class="fa-solid text-xs"
+                [ngClass]="
+                  hasRole(role.id)
+                    ? 'fa-circle-check text-green-600'
+                    : 'fa-circle text-gray-400'
+                "
+              >
               </i>
-
             </button>
-
           </div>
-
         </div>
-
       </div>
-
     </form>
   </app-base-modal>
 
@@ -353,7 +490,8 @@
     cancelText="Cancelar"
     [loading]="resetLoading"
     (confirm)="confirmResetPassword()"
-    (cancel)="cancelResetPassword()">
+    (cancel)="cancelResetPassword()"
+  >
   </app-base-modal-confirm>
 
   <!-- MODAL INFORMACIÓN DOCENTE -->
@@ -366,55 +504,87 @@
     cancelText="Cancelar"
     [loading]="loadingDocente"
     (confirm)="saveDocente()"
-    (cancel)="cancelDocente()">
-
+    (cancel)="cancelDocente()"
+  >
     <div class="space-y-6">
-
       <!-- Información profesional -->
       <div>
-        <h3 class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Información Profesional
         </h3>
         <div class="space-y-1">
-          <select [(ngModel)]="degreeId"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm">
+          <select
+            [(ngModel)]="degreeId"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm"
+          >
             <option [ngValue]="null">Seleccione grado académico *</option>
-            <option *ngFor="let d of degrees" [value]="d.id">{{ d.name }}</option>
+            <option *ngFor="let d of degrees" [value]="d.id">
+              {{ d.name }}
+            </option>
           </select>
         </div>
       </div>
 
       <!-- Documentos -->
       <div>
-        <h3 class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Documentos recibidos
         </h3>
         <div class="grid md:grid-cols-2 gap-3">
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="documentos.hojaVida" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="documentos.hojaVida"
+              class="w-4 h-4 accent-blue-500"
+            />
             Hoja de Vida (CV)
           </label>
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="documentos.tituloProfesional" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="documentos.tituloProfesional"
+              class="w-4 h-4 accent-blue-500"
+            />
             Título Profesional
           </label>
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="documentos.ciCopia" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="documentos.ciCopia"
+              class="w-4 h-4 accent-blue-500"
+            />
             C.I. (Copia)
           </label>
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="documentos.certificados" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="documentos.certificados"
+              class="w-4 h-4 accent-blue-500"
+            />
             Certificados
           </label>
         </div>
       </div>
 
       <!-- Nota -->
-      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex items-center gap-2">
+      <div
+        class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex items-center gap-2"
+      >
         <i class="fas fa-info-circle"></i>
         La contraseña del docente será su número de C.I.
       </div>
-
     </div>
   </app-base-modal>
 
@@ -428,26 +598,34 @@
     cancelText="Cancelar"
     [loading]="loadingEstudiante"
     (confirm)="saveStudent()"
-    (cancel)="cancelStudent()">
-
+    (cancel)="cancelStudent()"
+  >
     <div class="space-y-6">
-
       <!-- Datos Académicos -->
       <div>
-        <h3 class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Datos Académicos
         </h3>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="space-y-1">
-            <select [(ngModel)]="studentData.career_id" (change)="onCareerChange()"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm">
+            <select
+              [(ngModel)]="studentData.career_id"
+              (change)="onCareerChange()"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm"
+            >
               <option [ngValue]="null">Seleccione carrera *</option>
-              <option *ngFor="let c of careers" [value]="c.id">{{ c.name }}</option>
+              <option *ngFor="let c of careers" [value]="c.id">
+                {{ c.name }}
+              </option>
             </select>
           </div>
           <div class="space-y-1">
-            <select [(ngModel)]="studentData.parallel_id"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm">
+            <select
+              [(ngModel)]="studentData.parallel_id"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm"
+            >
               <option [ngValue]="null">Seleccione paralelo *</option>
               <option *ngFor="let p of parallels" [value]="p.id">
                 {{ p.paralelo }} - {{ p.turno }} (Cupo: {{ p.available_slots }})
@@ -459,13 +637,17 @@
 
       <!-- Tipo de Ingreso -->
       <div>
-        <h3 class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Tipo de Ingreso
         </h3>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="space-y-1">
-            <select [(ngModel)]="studentData.convalidation_type"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm">
+            <select
+              [(ngModel)]="studentData.convalidation_type"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm"
+            >
               <option value="">Nuevo Ingreso</option>
               <option value="BTH">Convalidación BTH</option>
               <option value="Tecnico_Medio">Convalidación Técnico Medio</option>
@@ -476,32 +658,70 @@
 
       <!-- Documentos -->
       <div>
-        <h3 class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3">
+        <h3
+          class="text-sm font-semibold text-slate-700 mb-4 border-l-4 border-blue-500 pl-3"
+        >
           Documentos recibidos
         </h3>
         <div class="grid md:grid-cols-3 gap-3">
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="studentData.birth_certificate" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="studentData.birth_certificate"
+              class="w-4 h-4 accent-blue-500"
+            />
             Cert. de Nacimiento
           </label>
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="studentData.school_diploma" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="studentData.school_diploma"
+              class="w-4 h-4 accent-blue-500"
+            />
             Título de Bachiller
           </label>
-          <label class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            <input type="checkbox" [(ngModel)]="studentData.carnet" class="w-4 h-4 accent-blue-500">
+          <label
+            class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              [(ngModel)]="studentData.carnet"
+              class="w-4 h-4 accent-blue-500"
+            />
             Copia de C.I.
           </label>
         </div>
       </div>
 
       <!-- Nota -->
-      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex items-center gap-2">
+      <div
+        class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex items-center gap-2"
+      >
         <i class="fas fa-info-circle"></i>
         La contraseña del estudiante será su número de C.I.
       </div>
-
     </div>
   </app-base-modal>
 
+  <app-base-modal-confirm
+    [isOpen]="confirmToggleOpen"
+    [title]="userToToggle?.status ? 'Bloquear usuario' : 'Activar usuario'"
+    [message]="toggleStatusMessage"
+    [confirmText]="userToToggle?.status ? 'Bloquear' : 'Activar'"
+    cancelText="Cancelar"
+    [loading]="loadingToggle"
+    [icon]="userToToggle?.status
+      ? 'fa-solid fa-lock text-4xl text-rose-600'
+      : 'fa-solid fa-lock-open text-4xl text-emerald-600'"
+    [confirmClass]="userToToggle?.status
+      ? 'bg-rose-600 hover:bg-rose-700'
+      : 'bg-emerald-600 hover:bg-emerald-700'"
+    (confirm)="toggleUserStatus()"
+    (cancel)="cancelToggleUserStatus()"
+  >
+  </app-base-modal-confirm>
 </div>
