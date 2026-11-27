@@ -55,6 +55,11 @@ export class GradesComponent implements OnInit, OnDestroy {
   searchStudent = '';
   isPublished = false;
   publishing = false;
+  publishConfirmOpen = false;
+  publishAction: 'publish' | 'unpublish' | null = null;
+  publishConfirmTitle = '';
+  publishConfirmMessage = '';
+  publishConfirmText = '';
 
   subjectConfig: any = null;
   editingConfig = false;
@@ -78,13 +83,16 @@ export class GradesComponent implements OnInit, OnDestroy {
     this.route.queryParams.subscribe((params) => {
       if (params['subject_id']) {
         const subjectId = Number(params['subject_id']);
+        const parallelId = params['parallel_id']
+          ? Number(params['parallel_id'])
+          : undefined;
         if (this.subjects.length > 0) {
-          this.selectSubjectById(subjectId);
+          this.selectSubjectById(subjectId, parallelId);
         } else {
           const sub = this.docenteService.getMySubjects().subscribe({
             next: (resp) => {
               this.subjects = resp.subjects || [];
-              this.selectSubjectById(subjectId);
+              this.selectSubjectById(subjectId, parallelId);
               sub.unsubscribe();
             },
           });
@@ -185,7 +193,11 @@ export class GradesComponent implements OnInit, OnDestroy {
         this.subjects = resp.subjects || [];
         const subjectId = this.route.snapshot.queryParams['subject_id'];
         if (subjectId && this.subjects.length > 0) {
-          this.selectSubjectById(Number(subjectId));
+          const parallelId = this.route.snapshot.queryParams['parallel_id'];
+          this.selectSubjectById(
+            Number(subjectId),
+            parallelId ? Number(parallelId) : undefined,
+          );
         }
       },
       error: () => {
@@ -195,8 +207,12 @@ export class GradesComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectSubjectById(subjectId: number) {
-    const subj = this.subjects.find((s) => s.id === subjectId);
+  selectSubjectById(subjectId: number, parallelId?: number) {
+    const subj = this.subjects.find(
+      (s) =>
+        Number(s.id) === subjectId &&
+        (parallelId === undefined || Number(s.parallel_id) === parallelId),
+    );
     if (subj) {
       this.selectedSubject = subj;
       this.loadGrades();
@@ -314,8 +330,9 @@ export class GradesComponent implements OnInit, OnDestroy {
           }
         }, 2000);
       },
-      error: () => {
+      error: (err) => {
         this.cellStates[key] = { status: 'error', message: '✗ Error' };
+        this.toast.error(err?.error?.error || 'Error al guardar la calificación.');
         setTimeout(() => {
           if (this.cellStates[key]?.status === 'error') {
             this.cellStates[key] = { status: 'idle' };
@@ -351,8 +368,8 @@ export class GradesComponent implements OnInit, OnDestroy {
         student.recovery_grade = resp.recovery_grade;
         this.toast.success('Nota de recuperación guardada.');
       },
-      error: () => {
-        this.toast.error('Error al guardar nota de recuperación.');
+      error: (err) => {
+        this.toast.error(err?.error?.error || 'Error al guardar nota de recuperación.');
       },
     });
   }
@@ -394,6 +411,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.savingColumn = false;
+        this.toast.error(err?.error?.error || 'Error al añadir la columna.');
       },
     });
   }
@@ -441,7 +459,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.savingEditColumn = false;
-        this.toast.error('Error al editar la columna');
+        this.toast.error(err?.error?.error || 'Error al editar la columna');
       },
     });
   }
@@ -464,7 +482,7 @@ export class GradesComponent implements OnInit, OnDestroy {
         this.modalConfirm = false;
       },
       error: (err) => {
-        this.toast.error('Error al eliminar columna');
+        this.toast.error(err?.error?.error || 'Error al eliminar columna');
         this.resetLoading = false;
       },
     });
@@ -554,49 +572,68 @@ export class GradesComponent implements OnInit, OnDestroy {
         this.toast.success('Configuración guardada correctamente');
         this.loadGrades();
       },
-      error: () => {
+      error: (err) => {
         this.savingConfig = false;
-        this.toast.error('Error al guardar configuración');
+        this.toast.error(err?.error?.error || 'Error al guardar configuración');
       },
     });
   }
 
   publishGrades() {
-    if (!this.selectedSubject) return;
-    this.publishing = true;
-    const body = {
-      subject_id: this.selectedSubject.id,
-      parallel_id: this.selectedSubject.parallel_id || this.parallel?.id,
-    };
-    this.http.post<any>(API_ENDPOINTS.grades.publish, body, { headers: this.getHeaders() }).subscribe({
-      next: (resp) => {
-        this.publishing = false;
-        this.isPublished = true;
-        this.toast.success('Notas publicadas correctamente');
-      },
-      error: () => {
-        this.publishing = false;
-        this.toast.error('Error al publicar notas');
-      },
-    });
+    this.requestPublishAction('publish');
   }
 
   unpublishGrades() {
-    if (!this.selectedSubject) return;
+    this.requestPublishAction('unpublish');
+  }
+
+  private requestPublishAction(action: 'publish' | 'unpublish') {
+    if (!this.selectedSubject || this.publishing) return;
+
+    this.publishAction = action;
+    this.publishConfirmOpen = true;
+    this.publishConfirmTitle = action === 'publish' ? 'Publicar notas' : 'Despublicar notas';
+    this.publishConfirmMessage = action === 'publish'
+      ? '¿Publicar las notas de esta materia y paralelo? No podrás editarlas hasta despublicarlas.'
+      : '¿Despublicar las notas? Podrás editarlas nuevamente; los avances automáticos ya realizados no se revertirán.';
+    this.publishConfirmText = action === 'publish' ? 'Sí, publicar' : 'Sí, despublicar';
+  }
+
+  cancelPublishAction() {
+    this.publishConfirmOpen = false;
+    this.publishAction = null;
+  }
+
+  confirmPublishAction() {
+    if (!this.selectedSubject || !this.publishAction || this.publishing) return;
+
+    const action = this.publishAction;
     this.publishing = true;
     const body = {
       subject_id: this.selectedSubject.id,
       parallel_id: this.selectedSubject.parallel_id || this.parallel?.id,
     };
-    this.http.post<any>(API_ENDPOINTS.grades.unpublish, body, { headers: this.getHeaders() }).subscribe({
-      next: (resp) => {
+    const endpoint = action === 'publish'
+      ? API_ENDPOINTS.grades.publish
+      : API_ENDPOINTS.grades.unpublish;
+
+    this.http.post<any>(endpoint, body, { headers: this.getHeaders() }).subscribe({
+      next: () => {
         this.publishing = false;
-        this.isPublished = false;
-        this.toast.success('Notas despublicadas correctamente');
+        this.publishConfirmOpen = false;
+        this.publishAction = null;
+        this.loadGrades();
+        this.toast.success(action === 'publish'
+          ? 'Notas publicadas correctamente'
+          : 'Notas despublicadas correctamente');
       },
-      error: () => {
+      error: (err) => {
         this.publishing = false;
-        this.toast.error('Error al despublicar notas');
+        this.publishConfirmOpen = false;
+        this.publishAction = null;
+        this.toast.error(err?.error?.error || (action === 'publish'
+          ? 'Error al publicar notas'
+          : 'Error al despublicar notas'));
       },
     });
   }

@@ -368,24 +368,26 @@
 
         <!-- USUARIO -->
         <a routerLink="/home/profile" routerLinkActive="text-blue-600"
-          class="block py-2 text-sm hover:text-blue-600 transition-colors w-full"
+          class="block py-2 text-sm hover:text-blue-600 transition-colors min-w-0 overflow-hidden flex-1"
           (click)="isMobile ? collapsed = true : null">
-          <div class="flex items-center" [ngClass]="collapsed && !isMobile ? 'justify-center' : 'gap-3'">
-            <div class="w-10 h-10 rounded-full text-white flex items-center justify-center font-bold"
+          <div class="flex items-center min-w-0 overflow-hidden"
+            [ngClass]="collapsed && !isMobile ? 'justify-center' : 'gap-3'">
+            <div class="w-10 h-10 shrink-0 rounded-full text-white flex items-center justify-center font-bold"
               [ngClass]="getColor(user.name)">
               {{ getInitials(user.name ) }}
             </div>
-            <div *ngIf="!collapsed || isMobile" class="flex-1 min-w-0">
+            <div *ngIf="!collapsed || isMobile" class="flex-1 min-w-0 overflow-hidden">
               <p class="text-sm font-bold truncate">{{ user.name }} {{ user.first_lastname }}
                 {{ user.second_lastname }}</p>
-              <p class="text-xs text-slate-500 capitalize">{{ user.currentRole.name }}</p>
+              <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+              <p class="text-xs text-slate-500 capitalize truncate">{{ user.currentRole.name }}</p>
             </div>
           </div>
         </a>
 
         <!-- LOGOUT -->
         <button (click)="logout()"
-          class="p-2 rounded-lg hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors"
+          class="p-2 shrink-0 rounded-lg hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors"
           [ngClass]="collapsed && !isMobile ? '' : 'ml-2'">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>

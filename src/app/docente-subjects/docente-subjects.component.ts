@@ -43,7 +43,10 @@ export class DocenteSubjectsComponent implements OnInit {
   /** Navegar a calificaciones de la materia */
   goToCalifications(subject: any) {
     this.router.navigate(['/home/professor/grades'], {
-      queryParams: { subject_id: subject.id },
+      queryParams: {
+        subject_id: subject.id,
+        parallel_id: subject.parallel_id,
+      },
     });
   }
 

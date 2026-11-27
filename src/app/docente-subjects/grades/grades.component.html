@@ -137,8 +137,8 @@
         <i class="fas fa-cog text-blue-500 mr-1.5"></i>Configuración de evaluación
       </h3>
       <div *ngIf="!editingConfig" class="flex gap-2">
-        <button (click)="startEditConfig()"
-          class="text-xs px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition flex items-center gap-1">
+        <button (click)="startEditConfig()" [disabled]="isPublished"
+          class="text-xs px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
           <i class="fas fa-pen"></i> Editar
         </button>
       </div>
@@ -162,25 +162,25 @@
     <div *ngIf="editingConfig" class="flex flex-wrap items-end gap-4">
       <div class="w-32">
         <label class="block text-xs text-slate-500 mb-1">Teoría (%)</label>
-        <input type="number" [(ngModel)]="configTheoryWeight" min="0" max="100"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="number" [(ngModel)]="configTheoryWeight" min="0" max="100" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
       </div>
       <div class="w-32">
         <label class="block text-xs text-slate-500 mb-1">Práctica (%)</label>
-        <input type="number" [(ngModel)]="configPracticeWeight" min="0" max="100"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="number" [(ngModel)]="configPracticeWeight" min="0" max="100" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
       </div>
       <div class="w-32">
         <label class="block text-xs text-slate-500 mb-1">N° Parciales</label>
-        <select [(ngModel)]="configNumParciales"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <select [(ngModel)]="configNumParciales" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
           <option [ngValue]="1">1</option>
           <option [ngValue]="2">2</option>
           <option [ngValue]="3">3</option>
           <option [ngValue]="4">4</option>
         </select>
       </div>
-      <button (click)="saveSubjectConfig()" [disabled]="savingConfig"
+      <button (click)="saveSubjectConfig()" [disabled]="savingConfig || isPublished"
         class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-1">
         <i *ngIf="savingConfig" class="fas fa-spinner fa-spin"></i>
         <i *ngIf="!savingConfig" class="fas fa-check"></i>
@@ -201,30 +201,30 @@
     <div class="flex flex-wrap items-end gap-3">
       <div class="flex-1 min-w-[200px]">
         <label class="block text-xs text-slate-500 mb-1">Nombre de la evaluación</label>
-        <input type="text" [(ngModel)]="newColumnName" placeholder="Ej: 1er Parcial - Teoría"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="text" [(ngModel)]="newColumnName" placeholder="Ej: 1er Parcial - Teoría" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
       </div>
       <div class="w-28">
         <label class="block text-xs text-slate-500 mb-1">Tipo</label>
-        <select [(ngModel)]="newColumnType"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <select [(ngModel)]="newColumnType" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
           <option value="teorica">Teórica</option>
           <option value="practica">Práctica</option>
         </select>
       </div>
       <div class="w-28">
         <label class="block text-xs text-slate-500 mb-1">Parcial</label>
-        <select [(ngModel)]="newColumnParcial"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <select [(ngModel)]="newColumnParcial" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
           <option *ngFor="let p of getParcialOptions()" [ngValue]="p">{{ p }}°</option>
         </select>
       </div>
       <div class="w-28">
         <label class="block text-xs text-slate-500 mb-1">Ponderación (%)</label>
-        <input type="number" [(ngModel)]="newColumnWeight" min="1" max="100" placeholder="Ej: 30"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="number" [(ngModel)]="newColumnWeight" min="1" max="100" placeholder="Ej: 30" [disabled]="isPublished"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100">
       </div>
-      <button (click)="addColumn()" [disabled]="savingColumn || !newColumnName.trim() || newColumnWeight <= 0"
+      <button (click)="addColumn()" [disabled]="savingColumn || isPublished || !newColumnName.trim() || newColumnWeight <= 0"
         class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5">
         <i *ngIf="savingColumn" class="fas fa-spinner fa-spin"></i>
         <i *ngIf="!savingColumn" class="fas fa-plus"></i>
@@ -306,21 +306,21 @@
                 <th class="text-center px-2 py-2 text-[10px] font-semibold text-blue-600 uppercase border-l border-blue-200 bg-blue-50/50 min-w-[130px]">
                   <div class="flex flex-col items-center gap-0.5">
                     <div *ngIf="editingColumn?.id === col.id" class="flex flex-col items-center gap-1">
-                      <input type="text" [(ngModel)]="editColumnName" placeholder="Nombre"
-                        class="w-full text-center text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                      <input type="text" [(ngModel)]="editColumnName" placeholder="Nombre" [disabled]="isPublished"
+                        class="w-full text-center text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-100">
                       <div class="flex items-center gap-1">
-                        <input type="number" [(ngModel)]="editColumnWeight" min="1" max="100" placeholder="%"
-                          class="w-14 text-center text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <input type="number" [(ngModel)]="editColumnWeight" min="1" max="100" placeholder="%" [disabled]="isPublished"
+                          class="w-14 text-center text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-100">
                         <span class="text-[10px] text-slate-400">%</span>
                       </div>
-                      <select [(ngModel)]="editColumnType"
-                        class="w-full text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none">
+                      <select [(ngModel)]="editColumnType" [disabled]="isPublished"
+                        class="w-full text-[10px] rounded border border-blue-300 px-1 py-0.5 focus:outline-none disabled:bg-slate-100">
                         <option value="teorica">Teórica</option>
                         <option value="practica">Práctica</option>
                       </select>
                       <div class="flex gap-1">
-                        <button (click)="saveEditColumn()" [disabled]="savingEditColumn"
-                          class="text-[10px] px-1.5 py-0.5 bg-green-500 text-white rounded hover:bg-green-600">
+                        <button (click)="saveEditColumn()" [disabled]="savingEditColumn || isPublished"
+                          class="text-[10px] px-1.5 py-0.5 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50">
                           <i *ngIf="savingEditColumn" class="fas fa-spinner fa-spin"></i>
                           <i *ngIf="!savingEditColumn" class="fas fa-check"></i>
                         </button>
@@ -337,16 +337,16 @@
                       </span>
                     </div>
                     <div *ngIf="editingColumn?.id !== col.id" class="flex gap-1 mt-0.5">
-                      <button (click)="moveColumnUp(col.id)" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600" title="Subir">
+                      <button (click)="moveColumnUp(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-40" title="Subir">
                         <i class="fas fa-chevron-up"></i>
                       </button>
-                      <button (click)="moveColumnDown(col.id)" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600" title="Bajar">
+                      <button (click)="moveColumnDown(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-40" title="Bajar">
                         <i class="fas fa-chevron-down"></i>
                       </button>
-                      <button (click)="startEditColumn(col)" class="text-[10px] px-1 py-0.5 text-blue-400 hover:text-blue-600" title="Editar">
+                      <button (click)="startEditColumn(col)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-blue-400 hover:text-blue-600 disabled:opacity-40" title="Editar">
                         <i class="fas fa-pen"></i>
                       </button>
-                      <button (click)="deleteColumn(col.id)" class="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600" title="Eliminar">
+                      <button (click)="deleteColumn(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600 disabled:opacity-40" title="Eliminar">
                         <i class="fas fa-trash"></i>
                       </button>
                     </div>
@@ -358,21 +358,21 @@
                 <th class="text-center px-2 py-2 text-[10px] font-semibold text-green-600 uppercase border-l border-green-200 bg-green-50/50 min-w-[130px]">
                   <div class="flex flex-col items-center gap-0.5">
                     <div *ngIf="editingColumn?.id === col.id" class="flex flex-col items-center gap-1">
-                      <input type="text" [(ngModel)]="editColumnName" placeholder="Nombre"
-                        class="w-full text-center text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-green-500">
+                      <input type="text" [(ngModel)]="editColumnName" placeholder="Nombre" [disabled]="isPublished"
+                        class="w-full text-center text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-green-500 disabled:bg-slate-100">
                       <div class="flex items-center gap-1">
-                        <input type="number" [(ngModel)]="editColumnWeight" min="1" max="100" placeholder="%"
-                          class="w-14 text-center text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-green-500">
+                        <input type="number" [(ngModel)]="editColumnWeight" min="1" max="100" placeholder="%" [disabled]="isPublished"
+                          class="w-14 text-center text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-green-500 disabled:bg-slate-100">
                         <span class="text-[10px] text-slate-400">%</span>
                       </div>
-                      <select [(ngModel)]="editColumnType"
-                        class="w-full text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none">
+                      <select [(ngModel)]="editColumnType" [disabled]="isPublished"
+                        class="w-full text-[10px] rounded border border-green-300 px-1 py-0.5 focus:outline-none disabled:bg-slate-100">
                         <option value="teorica">Teórica</option>
                         <option value="practica">Práctica</option>
                       </select>
                       <div class="flex gap-1">
-                        <button (click)="saveEditColumn()" [disabled]="savingEditColumn"
-                          class="text-[10px] px-1.5 py-0.5 bg-green-500 text-white rounded hover:bg-green-600">
+                        <button (click)="saveEditColumn()" [disabled]="savingEditColumn || isPublished"
+                          class="text-[10px] px-1.5 py-0.5 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50">
                           <i *ngIf="savingEditColumn" class="fas fa-spinner fa-spin"></i>
                           <i *ngIf="!savingEditColumn" class="fas fa-check"></i>
                         </button>
@@ -389,16 +389,16 @@
                       </span>
                     </div>
                     <div *ngIf="editingColumn?.id !== col.id" class="flex gap-1 mt-0.5">
-                      <button (click)="moveColumnUp(col.id)" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600" title="Subir">
+                      <button (click)="moveColumnUp(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-40" title="Subir">
                         <i class="fas fa-chevron-up"></i>
                       </button>
-                      <button (click)="moveColumnDown(col.id)" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600" title="Bajar">
+                      <button (click)="moveColumnDown(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-40" title="Bajar">
                         <i class="fas fa-chevron-down"></i>
                       </button>
-                      <button (click)="startEditColumn(col)" class="text-[10px] px-1 py-0.5 text-blue-400 hover:text-blue-600" title="Editar">
+                      <button (click)="startEditColumn(col)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-blue-400 hover:text-blue-600 disabled:opacity-40" title="Editar">
                         <i class="fas fa-pen"></i>
                       </button>
-                      <button (click)="deleteColumn(col.id)" class="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600" title="Eliminar">
+                      <button (click)="deleteColumn(col.id)" [disabled]="isPublished" class="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600 disabled:opacity-40" title="Eliminar">
                         <i class="fas fa-trash"></i>
                       </button>
                     </div>
@@ -424,6 +424,7 @@
                     <input type="number"
                       [value]="getGrade(student, col.id)"
                       (blur)="onGradeBlur(student, col.id, $event)"
+                      [disabled]="isPublished"
                       min="0" max="100" step="0.5"
                       class="w-20 text-center px-2 py-1.5 rounded-lg border text-sm font-mono transition-all duration-200
                         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
@@ -452,6 +453,7 @@
                     <input type="number"
                       [value]="getGrade(student, col.id)"
                       (blur)="onGradeBlur(student, col.id, $event)"
+                      [disabled]="isPublished"
                       min="0" max="100" step="0.5"
                       class="w-20 text-center px-2 py-1.5 rounded-lg border text-sm font-mono transition-all duration-200
                         focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500
@@ -554,6 +556,7 @@
                 <input type="number"
                   [value]="student.recovery_grade !== null && student.recovery_grade !== undefined ? student.recovery_grade : ''"
                   (blur)="onRecoveryBlur(student, $event)"
+                  [disabled]="isPublished"
                   min="0" max="100" step="0.5"
                   class="w-20 text-center px-2 py-1.5 rounded-lg border border-yellow-200 text-sm font-mono transition-all duration-200
                     focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500
@@ -571,7 +574,7 @@
       <div class="flex items-center gap-3">
         <span>
           <i class="fas fa-info-circle mr-1"></i>
-          Las calificaciones se guardan automáticamente al salir de cada casilla
+          {{ isPublished ? 'Las notas publicadas son de solo lectura. Despublícalas para editarlas.' : 'Las calificaciones se guardan automáticamente al salir de cada casilla' }}
         </span>
         <span class="px-2 py-0.5 rounded-full text-[10px] font-medium"
           [class.bg-green-100]="isPublished"
@@ -611,6 +614,18 @@
     [loading]="resetLoading"
     (confirm)="confirmDeleteColumn()"
     (cancel)="modalConfirm = false">
+  </app-base-modal-confirm>
+
+  <app-base-modal-confirm
+    [isOpen]="publishConfirmOpen"
+    [title]="publishConfirmTitle"
+    [message]="publishConfirmMessage"
+    [confirmText]="publishConfirmText"
+    cancelText="Cancelar"
+    [loading]="publishing"
+    [confirmClass]="publishAction === 'publish' ? 'bg-green-600 hover:bg-green-700' : 'bg-yellow-500 hover:bg-yellow-600'"
+    (confirm)="confirmPublishAction()"
+    (cancel)="cancelPublishAction()">
   </app-base-modal-confirm>
 
 </div>
