@@ -67,6 +67,8 @@ export class ChangePasswordComponent {
   }
 
   submit(): void {
+    if (this.loading) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -85,7 +87,12 @@ export class ChangePasswordComponent {
         this.loading = false;
       },
       error: (err) => {
-        const message = 'Error al actualizar la contraseña';
+        const errors = err.error?.errors ?? {};
+        const message =
+          err.error?.message ||
+          errors.new?.[0] ||
+          errors.current?.[0] ||
+          'Error al actualizar la contraseña';
         this.toast.error(message);
         this.loading = false;
       },
