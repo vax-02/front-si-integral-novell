@@ -3,13 +3,10 @@
   <div class="bg-white shadow-xl border rounded-xl overflow-hidden min-w-[320px] animate-toast">
 
     <div class="flex items-center gap-2 p-2">
-      <i class="text-2xl"
-        [ngClass]="{
-        'fa-solid fa-circle-check text-green-600': type === 'success',
-        'fa-solid fa-circle-xmark text-red-600': type === 'error',
-        'fa-solid fa-triangle-exclamation text-yellow-500': type === 'warning',
-        'fa-solid fa-circle-info text-blue-600': type === 'info'}">
-      </i>
+      <i *ngIf="type === 'success'" class="fas fa-check-circle text-2xl text-green-600"></i>
+      <i *ngIf="type === 'error'" class="fas fa-times-circle text-2xl text-red-600"></i>
+      <i *ngIf="type === 'warning'" class="fas fa-exclamation-triangle text-2xl text-yellow-500"></i>
+      <i *ngIf="type === 'info'" class="fas fa-info-circle text-2xl text-blue-600"></i>
       <div class="flex-1">
         <p class="font-semibold capitalize">
           @if(type=='success'){
@@ -33,7 +30,7 @@
       </div>
 
       <button (click)="show = false" class="text-slate-400 hover:text-slate-700">
-        <i class="fa-solid fa-xmark"></i>
+        <i class="fas fa-times"></i>
       </button>
 
     </div>
