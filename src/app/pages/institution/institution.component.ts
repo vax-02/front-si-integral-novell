@@ -38,6 +38,7 @@ export class InstitutionComponent implements OnInit {
         [Validators.required, Validators.pattern(/^(?:\+?591)?0?\d{8}$/)],
       ],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(50)]],
+      rm: ['', [Validators.maxLength(20)]],
     });
   }
 
@@ -52,6 +53,7 @@ export class InstitutionComponent implements OnInit {
           address: resp.address,
           cellphone: resp.cellphone,
           email: resp.email,
+          rm: resp.rm,
         });
       },
       error: () => {
