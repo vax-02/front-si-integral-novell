@@ -22,6 +22,12 @@
 
   @if (!loading() && !error()) {
 
+  @if (carreraActual()?.career_status && carreraActual()?.career_status !== 'Activo') {
+  <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+    Esta carrera está {{ carreraActual()?.career_status }}: no tienes paralelo activo. Las materias se muestran solo como historial.
+  </div>
+  }
+
   <!-- FILTROS -->
   <div class="bg-white p-6 rounded-xl shadow-sm border border-blue-100 grid md:grid-cols-2 gap-4">
     <select class="input p-2" [(ngModel)]="carreraSeleccionadaId" (ngModelChange)="seleccionarCarrera($event)">

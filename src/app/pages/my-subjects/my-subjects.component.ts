@@ -21,6 +21,7 @@ interface CareerLevel {
 interface CareerInfo {
   id: number;
   name: string;
+  career_status?: string;
   type: number;
   duration: number;
   levels: CareerLevel[];

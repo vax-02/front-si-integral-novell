@@ -17,6 +17,7 @@ export class BaseModalConfirmComponent {
   @Input() loading = false;
   @Input() icon = 'fa-solid fa-triangle-exclamation text-4xl text-red-600';
   @Input() confirmClass = 'bg-red-600 hover:bg-red-700';
+  @Input() warning = 'Esta acción no se puede deshacer';
 
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();

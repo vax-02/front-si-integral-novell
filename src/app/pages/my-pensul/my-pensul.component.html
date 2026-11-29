@@ -39,6 +39,12 @@
 
   @if (carreraActual(); as carrera) {
 
+  @if (carrera.career_status !== 'Activo') {
+  <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+    Esta carrera está {{ carrera.career_status || 'inactiva' }}: no tienes paralelo activo. El plan de estudios se muestra solo como historial.
+  </div>
+  }
+
   <!-- RESUMEN DE LA CARRERA -->
   <div class="grid md:grid-cols-4 gap-6">
     <div class="bg-white p-5 rounded-xl shadow-sm border border-blue-100">
@@ -107,6 +113,10 @@
                 </span>
                 } @else if (materia.status === 'Cursando' || materia.status === 'En curso') {
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                  {{ materia.status }}
+                </span>
+                } @else if (materia.status === 'Suspendido') {
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
                   {{ materia.status }}
                 </span>
                 } @else {

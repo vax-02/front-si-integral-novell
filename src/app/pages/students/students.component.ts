@@ -729,6 +729,9 @@ export class StudentsComponent {
   // ============ Pestaña 3: Dar de Baja / Readmisión ============
   modalConfirmBajaReadmision : boolean = false
   careerSelectId: number = 0;
+  modalConfirmReinstate = false;
+  careerToReinstate: number | null = null;
+
   confirmWithdraw(careerId:number){
     this.careerSelectId = careerId;
     this.modalConfirmBajaReadmision = true
@@ -755,8 +758,16 @@ export class StudentsComponent {
     });
   }
 
-  reinstate(careerId: number) {
-    this.studentService.reinstateCareer(this.selectedStudent!.id, careerId).subscribe({
+  confirmReinstate(careerId: number): void {
+    this.careerToReinstate = careerId;
+    this.modalConfirmReinstate = true;
+  }
+
+  reinstate() {
+    if (this.careerToReinstate === null) return;
+
+    this.saving = true;
+    this.studentService.reinstateCareer(this.selectedStudent!.id, this.careerToReinstate).subscribe({
       next: () => {
         this.toast.success('Readmisión procesada');
         this.loadStudents();
@@ -764,8 +775,16 @@ export class StudentsComponent {
         this.studentService.getStudent(this.selectedStudent!.id).subscribe(res => {
           this.studentCareers = res.student.student_careers || [];
         });
+        this.saving = false;
+        this.modalConfirmReinstate = false;
+        this.careerToReinstate = null;
       },
-      error: (err) => this.toast.error(err.error?.error || 'Error al procesar readmisión')
+      error: (err) => {
+        this.toast.error(err.error?.error || 'Error al procesar readmisión');
+        this.saving = false;
+        this.modalConfirmReinstate = false;
+        this.careerToReinstate = null;
+      }
     });
   }
 
@@ -793,6 +812,7 @@ export class StudentsComponent {
       next: (res) => {
         student.user.status = res.status;
         this.toast.success(res.message);
+        this.loadStudents();
         this.saving = false;
         this.modalConfirmToggleStatus = false;
         this.studentToToggleStatus = null;

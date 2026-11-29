@@ -22,6 +22,7 @@ interface Carrera {
   id: number;
   nombre: string;
   matricula: string;
+  career_status: string;
   duration: string;
   type: number;
   total_subjects: number;
@@ -62,6 +63,7 @@ export class MyPensulComponent {
           id: c.id,
           nombre: c.name,
           matricula: c.matricula,
+          career_status: c.career_status,
           duration: c.duration,
           type: c.type,
           total_subjects: c.total_subjects,

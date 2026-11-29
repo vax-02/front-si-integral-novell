@@ -1344,7 +1344,7 @@
             <button
               *ngIf="sc.status === 'Suspendido'"
               class="px-3 py-1.5 text-xs font-medium bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
-              (click)="reinstate(sc.career?.id || sc.career_id)"
+              (click)="confirmReinstate(sc.career?.id || sc.career_id)"
             >
               <i class="fas fa-user-check mr-1"></i> Readmitir
             </button>
@@ -1357,12 +1357,26 @@
   <app-base-modal-confirm
     [isOpen]="modalConfirmBajaReadmision"
     title="Dar de baja al estudiante"
-    message="¿Estás seguro realizar esta acción?"
+    message="¿Estás seguro de dar de baja? Las notas y las materias se conservarán."
     confirmText="Sí"
     cancelText="Cancelar"
     [loading]="saving"
+    [warning]="''"
     (confirm)="withdraw()"
     (cancel)="modalConfirmBajaReadmision = false"
+  >
+  </app-base-modal-confirm>
+
+  <app-base-modal-confirm
+    [isOpen]="modalConfirmReinstate"
+    title="Readmitir estudiante"
+    message="¿Deseas readmitir al estudiante? Se recuperará su último paralelo y sus materias."
+    confirmText="Sí"
+    cancelText="Cancelar"
+    [loading]="saving"
+    [warning]="''"
+    (confirm)="reinstate()"
+    (cancel)="modalConfirmReinstate = false; careerToReinstate = null"
   >
   </app-base-modal-confirm>
 
@@ -1373,6 +1387,7 @@
     [confirmText]="studentToToggleStatus?.user?.status ? 'Bloquear' : 'Activar'"
     cancelText="Cancelar"
     [loading]="saving"
+    [warning]="''"
     [icon]="studentToToggleStatus?.user?.status
       ? 'fa-solid fa-lock text-4xl text-rose-600'
       : 'fa-solid fa-lock-open text-4xl text-emerald-600'"
