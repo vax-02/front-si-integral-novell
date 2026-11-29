@@ -35,9 +35,9 @@ export class InstitutionComponent implements OnInit {
       address: ['', [Validators.required, Validators.maxLength(255)]],
       cellphone: [
         '',
-        [Validators.required, Validators.pattern(/^[0-9]{8,10}$/)],
+        [Validators.required, Validators.pattern(/^(?:\+?591)?0?\d{8}$/)],
       ],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(50)]],
     });
   }
 
@@ -75,7 +75,11 @@ export class InstitutionComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        const message = err.error?.message || 'Error al actualizar la información';
+        const errors = err.error?.errors as Record<string, string[]> | undefined;
+        const firstError = errors
+          ? Object.values(errors)[0]?.[0]
+          : null;
+        const message = firstError || err.error?.message || 'Error al actualizar la información';
         this.toast.error(message);
         this.loading = false;
       },

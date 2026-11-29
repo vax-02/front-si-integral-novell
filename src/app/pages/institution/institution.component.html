@@ -52,6 +52,8 @@
         <app-button
           label="Guardar Información"
           type="primary"
+          nativeType="submit"
+          [loading]="loading"
           [disabled]="loading || form.invalid">
         </app-button>
 
