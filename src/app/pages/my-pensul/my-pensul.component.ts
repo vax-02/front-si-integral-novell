@@ -96,4 +96,12 @@ export class MyPensulComponent {
   totalMaterias(carrera: Carrera): number {
     return carrera.levels.reduce((acc, level) => acc + level.subjects.length, 0);
   }
+
+  esAnual(carrera: Carrera): boolean {
+    return Number(carrera.type) === 1;
+  }
+
+  totalNiveles(carrera: Carrera): number {
+    return Number(carrera.duration) * Number(carrera.type);
+  }
 }
