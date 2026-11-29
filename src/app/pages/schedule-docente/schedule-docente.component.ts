@@ -27,7 +27,7 @@ export const DIAS = ['Lunes','Martes','Miercoles','Jueves','Viernes','Sábado','
 })
 export class ScheduleDocenteComponent {
   private searchTimeout: any;
-  docenteSeleccionado: any = null;
+  docenteSeleccionado: any = null; // persona seleccionada
   modalViewDocente = false;
   modalConfig = false;
 
@@ -81,21 +81,22 @@ export class ScheduleDocenteComponent {
 
   loadDocentes(): void {
     this.loading = true;
-    this.docenteService
-      .getDocentes(this.currentPage, this.perPage, this.search)
+    this.attendanceService
+      .getPersonal(this.currentPage, this.perPage, this.search)
       .subscribe({
         next: (data) => {
           this.loading = false;
           this.totalDocentes = data.total ?? 0;
           this.activeCount = data.activos ?? 0;
           this.inactiveCount = data.inactivos ?? 0;
-          this.currentPage = data.docentes.current_page;
-          this.lastPage = data.docentes.last_page;
-          this.docentes = data.docentes.data;
+          const pag = data.personal ?? data.docentes;
+          this.currentPage = pag.current_page;
+          this.lastPage = pag.last_page;
+          this.docentes = pag.data;
         },
         error: () => {
           this.loading = false;
-          this.toast.error('Error al cargar docentes');
+          this.toast.error('Error al cargar personal');
         },
       });
   }
@@ -130,7 +131,7 @@ export class ScheduleDocenteComponent {
       .subscribe({
         next: (res) => {
           this.detailLoading = false;
-          this.detailResult = res.docentes?.[0] ?? null;
+          this.detailResult = (res.personal ?? res.docentes)?.[0] ?? null;
           this.detailByDate = new Map<string, any>();
           for (const row of this.detailResult?.days ?? []) {
             this.detailByDate.set(row.date, row);
@@ -369,7 +370,7 @@ export class ScheduleDocenteComponent {
 
   loadSchedules(): void {
     this.loadingSchedules = true;
-    this.attendanceService.getSchedules(this.docenteSeleccionado.id).subscribe({
+    this.attendanceService.getPersonalSchedules(this.docenteSeleccionado.id).subscribe({
       next: (res) => {
         this.loadingSchedules = false;
         this.schedules = res.schedules ?? [];
@@ -389,7 +390,7 @@ export class ScheduleDocenteComponent {
     }
     this.savingConfig = true;
     this.attendanceService
-      .updateConfig(this.docenteSeleccionado.id, this.pin.trim(), val)
+      .updatePersonalConfig(this.docenteSeleccionado.id, this.pin.trim(), val)
       .subscribe({
         next: () => {
           this.savingConfig = false;
@@ -416,7 +417,7 @@ export class ScheduleDocenteComponent {
     };
     this.savingSchedule = true;
     this.attendanceService
-      .storeSchedule(this.docenteSeleccionado.id, schedule)
+      .storePersonalSchedule(this.docenteSeleccionado.id, schedule)
       .subscribe({
         next: (res) => {
           this.savingSchedule = false;
@@ -437,7 +438,7 @@ export class ScheduleDocenteComponent {
   }
 
   removeSchedule(scheduleId: number): void {
-    this.attendanceService.deleteSchedule(scheduleId).subscribe({
+    this.attendanceService.deletePersonalSchedule(scheduleId).subscribe({
       next: () => {
         this.toast.success('Horario eliminado');
         this.loadSchedules();

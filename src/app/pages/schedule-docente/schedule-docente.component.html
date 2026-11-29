@@ -2,9 +2,9 @@
   <!-- HEADER -->
   <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold text-slate-700">Horarios docentes</h1>
+      <h1 class="text-2xl font-bold text-slate-700">Horarios de personal</h1>
       <p class="text-sm text-slate-500">
-        Configuración de PIN biométrico, tolerancia y horarios para el cálculo de puntualidad.
+        Configuración de PIN biométrico, tolerancia y horarios para el cálculo de puntualidad de docentes y secretarias.
       </p>
     </div>
     <div class="flex flex-col sm:flex-row gap-3">
@@ -39,15 +39,16 @@
   <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 sm:p-6 border-b border-slate-200">
-      <span class="font-semibold text-slate-700">Listado de docentes</span>
-      <span class="text-xs text-slate-400">{{ totalDocentes }} docentes registrados</span>
+      <span class="font-semibold text-slate-700">Listado de personal</span>
+      <span class="text-xs text-slate-400">{{ totalDocentes }} personas registradas</span>
     </div>
 
     <div class="overflow-x-auto">
       <table class="w-full min-w-[900px] text-sm">
         <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
           <tr>
-            <th class="p-4 text-left">Docente</th>
+            <th class="p-4 text-left">Personal</th>
+            <th class="p-4 text-center">Rol</th>
             <th class="p-4 text-center">PIN biométrico</th>
             <th class="p-4 text-center">Tolerancia</th>
             <th class="p-4 text-center">Horarios</th>
@@ -59,9 +60,15 @@
           <tr *ngFor="let docente of docentes" class="hover:bg-slate-50 transition">
             <td class="p-4">
               <div class="font-semibold text-slate-700">
-                {{ docente.degree?.abbreviation }} {{ docente.user.name }} {{ docente.user.first_lastname }} {{ docente.user.second_lastname }}
+                {{ docente.degree ? docente.degree + ' ' : '' }}{{ docente.name }} {{ docente.first_lastname }} {{ docente.second_lastname }}
               </div>
-              <div class="text-xs text-slate-400">{{ docente.user.email }}</div>
+              <div class="text-xs text-slate-400">{{ docente.email }}</div>
+            </td>
+            <td class="p-4 text-center">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold"
+                [ngClass]="docente.role === 'Secretaria' ? 'bg-violet-100 text-violet-700' : 'bg-sky-100 text-sky-700'">
+                {{ docente.role }}
+              </span>
             </td>
             <td class="p-4 text-center">
               <span *ngIf="docente.biometric_pin" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
@@ -112,6 +119,9 @@
                 </div>
               </td>
               <td class="p-4">
+                <div class="h-6 w-20 bg-slate-200 rounded-full mx-auto"></div>
+              </td>
+              <td class="p-4">
                 <div class="h-6 w-16 bg-slate-200 rounded-full mx-auto"></div>
               </td>
               <td class="p-4">
@@ -131,8 +141,8 @@
 
           <!-- Sin resultados -->
           <tr *ngIf="!loading && docentes.length === 0">
-            <td colspan="5" class="p-6 text-center text-slate-400 text-sm">
-              No se encontraron docentes.
+            <td colspan="6" class="p-6 text-center text-slate-400 text-sm">
+              No se encontró personal.
             </td>
           </tr>
 
@@ -143,7 +153,7 @@
     <!-- PAGINACIÓN -->
     <div class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-slate-200">
       <p class="text-xs text-slate-500">
-        Mostrando {{ from }} - {{ to }} de {{ totalDocentes }} docentes
+        Mostrando {{ from }} - {{ to }} de {{ totalDocentes }} personas
       </p>
       <div class="flex gap-2">
         <button (click)="previousPage()" [disabled]="currentPage === 1"
@@ -165,7 +175,7 @@
   <app-base-modal
     [isOpen]="modalConfig"
     title="Configurar asistencia"
-    subtitle="PIN biométrico, tolerancia y horarios del docente"
+    subtitle="PIN biométrico, tolerancia y horarios del personal"
     size="lg"
     confirmText="Aceptar"
     [showCancel]="false"
@@ -177,13 +187,13 @@
       <!-- Identificación -->
       <div class="flex items-center gap-4">
         <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-lg font-bold">
-          {{ docenteSeleccionado.user?.name?.charAt(0) }}{{ docenteSeleccionado.user?.first_lastname?.charAt(0) }}
+          {{ docenteSeleccionado.name?.charAt(0) }}{{ docenteSeleccionado.first_lastname?.charAt(0) }}
         </div>
         <div>
           <h2 class="text-lg font-bold text-slate-800">
-            {{ docenteSeleccionado.degree?.abbreviation }} {{ docenteSeleccionado.user?.name }} {{ docenteSeleccionado.user?.first_lastname }} {{ docenteSeleccionado.user?.second_lastname }}
+            {{ docenteSeleccionado.degree ? docenteSeleccionado.degree + " " : "" }}{{ docenteSeleccionado.name }} {{ docenteSeleccionado.first_lastname }} {{ docenteSeleccionado.second_lastname }}
           </h2>
-          <p class="text-sm text-slate-500">C.I. {{ docenteSeleccionado.user?.ci }}</p>
+          <p class="text-sm text-slate-500">C.I. {{ docenteSeleccionado.ci }}</p>
         </div>
       </div>
 
@@ -280,7 +290,7 @@
   <!-- ═══════════════════════════════════════════════════════════════════ -->
   <app-base-modal
     [isOpen]="modalViewDocente"
-    title="Detalle del Docente"
+    title="Detalle del personal"
     subtitle="Información completa"
     size="lg"
     confirmText="Aceptar"
@@ -291,20 +301,20 @@
     <div class="space-y-6" *ngIf="docenteSeleccionado">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-xl font-bold">
-          {{ docenteSeleccionado.user?.name?.charAt(0) }}{{ docenteSeleccionado.user?.first_lastname?.charAt(0) }}
+          {{ docenteSeleccionado.name?.charAt(0) }}{{ docenteSeleccionado.first_lastname?.charAt(0) }}
         </div>
         <div>
           <h2 class="text-lg font-bold text-slate-800">
-            {{ docenteSeleccionado.degree?.abbreviation }} {{ docenteSeleccionado.user?.name }}
-            {{ docenteSeleccionado.user?.first_lastname }}
-            {{ docenteSeleccionado.user?.second_lastname }}
+            {{ docenteSeleccionado.degree ? docenteSeleccionado.degree + ' ' : '' }}{{ docenteSeleccionado.name }}
+            {{ docenteSeleccionado.first_lastname }}
+            {{ docenteSeleccionado.second_lastname }}
           </h2>
-          <p class="text-sm text-slate-500">C.I. {{ docenteSeleccionado.user?.ci }}</p>
+          <p class="text-sm text-slate-500">C.I. {{ docenteSeleccionado.ci }} · {{ docenteSeleccionado.role }}</p>
         </div>
         <div class="ml-auto">
           <span class="px-3 py-1 rounded-full text-sm font-semibold"
-            [ngClass]="docenteSeleccionado.user.status ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'">
-            {{ docenteSeleccionado.user.status ? 'Activo' : 'Inactivo' }}
+            [ngClass]="docenteSeleccionado.status ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'">
+            {{ docenteSeleccionado.status ? 'Activo' : 'Inactivo' }}
           </span>
         </div>
       </div>
@@ -400,7 +410,7 @@
 
             <div *ngIf="!detailResult.days?.length"
               class="text-sm text-slate-400 text-center py-4 bg-slate-50 rounded-xl">
-              El docente no tiene horarios de ingreso configurados en este rango.
+              La persona no tiene horarios de ingreso configurados en este rango.
             </div>
 
             <!-- Vista MES -->
