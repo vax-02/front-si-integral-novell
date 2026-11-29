@@ -47,15 +47,13 @@ export class LoginComponent {
       [
         Validators.required,
         Validators.email,
-        Validators.maxLength(150),
-        noDangerousCharsValidator,
+        Validators.maxLength(255),
       ],
     ],
     password: [
       '',
       [
         Validators.required,
-        Validators.minLength(6),
         Validators.maxLength(64),
         noDangerousCharsValidator,
       ],
