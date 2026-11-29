@@ -12,7 +12,7 @@
       </p>
     </div>
     <button
-      (click)="showUploadForm = true"
+      (click)="openUpload()"
       class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition flex items-center gap-2"
     >
       <i class="fas fa-cloud-upload-alt"></i>
@@ -49,7 +49,7 @@
     >
       <span class="font-semibold text-slate-700">Materiales subidos</span>
       <span class="text-xs text-slate-400"
-        >{{ materials.length }} archivos</span
+        >{{ materials.length }} materiales</span
       >
     </div>
 
@@ -96,14 +96,16 @@
           [class.bg-red-400]="material.file_type?.includes('pdf')"
           [class.bg-blue-400]="material.file_type?.includes('image')"
           [class.bg-green-400]="material.file_type?.includes('video')"
-          [class.bg-slate-400]="!material.file_type"
+          [class.bg-violet-400]="isLink(material)"
+          [class.bg-slate-400]="!material.file_type && !isLink(material)"
         >
           <i
             class="fas"
             [class.fa-file-pdf]="material.file_type?.includes('pdf')"
             [class.fa-file-image]="material.file_type?.includes('image')"
             [class.fa-file-video]="material.file_type?.includes('video')"
-            [class.fa-file]="!material.file_type"
+            [class.fa-link]="isLink(material)"
+            [class.fa-file]="!material.file_type && !isLink(material)"
           ></i>
         </div>
 
@@ -112,6 +114,13 @@
           <h4 class="text-sm font-semibold text-slate-700 truncate">
             {{ material.title }}
           </h4>
+          <p
+            *ngIf="isLink(material)"
+            class="text-xs text-violet-600 mt-0.5 truncate"
+            [title]="material.description"
+          >
+            {{ material.description }}
+          </p>
           <p class="text-xs text-slate-400 mt-0.5">
             <span *ngFor="let sub of material.subjects; let last = last">
               {{ sub.name }} ({{ sub.sigla }}){{ !last ? ', ' : '' }}
@@ -136,14 +145,15 @@
         <!-- Acciones -->
         <div class="flex gap-2 flex-shrink-0">
           <button
-            (click)="viewMaterial(material.id)"
-            title="Ver archivo"
+            (click)="viewMaterial(material)"
+            [title]="isLink(material) ? 'Abrir enlace' : 'Ver archivo'"
             class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-200 transition flex items-center justify-center"
           >
-            <i class="fas fa-eye text-xs"></i>
+            <i class="fas text-xs" [class.fa-link]="isLink(material)" [class.fa-eye]="!isLink(material)"></i>
           </button>
           <button
-            (click)="downloadMaterial(material.id)"
+            *ngIf="!isLink(material)"
+            (click)="downloadMaterial(material)"
             title="Descargar"
             class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-200 transition flex items-center justify-center"
           >
@@ -171,7 +181,7 @@
   <app-base-modal-confirm
     [isOpen]="confirmDeleteOpen"
     title="¿Eliminar material?"
-    message="Esta acción eliminará el archivo permanentemente. No se puede deshacer."
+    message="Esta acción eliminará el material permanentemente. No se puede deshacer."
     confirmText="Sí, eliminar"
     cancelText="Cancelar"
     [loading]="deleting"
@@ -183,13 +193,39 @@
   <app-base-modal
     [isOpen]="showUploadForm"
     [loading]="uploading"
-    title="Subir nuevo material"
+    [title]="uploadMode === 'link' ? 'Publicar enlace' : 'Subir nuevo material'"
     size="lg"
-    confirmText="Subir"
+    [confirmText]="uploadMode === 'link' ? 'Guardar enlace' : 'Subir'"
     cancelText="Cancelar"
     (confirm)="submitUpload()"
     (cancel)="resetUploadForm()"
   >
+    <!-- Tipo de material -->
+    <div class="mb-5 flex gap-2 rounded-lg bg-slate-100 p-1">
+      <button
+        type="button"
+        (click)="onUploadModeChange('file')"
+        class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition"
+        [class.bg-white]="uploadMode === 'file'"
+        [class.text-blue-700]="uploadMode === 'file'"
+        [class.shadow-sm]="uploadMode === 'file'"
+        [class.text-slate-500]="uploadMode !== 'file'"
+      >
+        <i class="fas fa-file mr-2"></i>Archivo
+      </button>
+      <button
+        type="button"
+        (click)="onUploadModeChange('link')"
+        class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition"
+        [class.bg-white]="uploadMode === 'link'"
+        [class.text-blue-700]="uploadMode === 'link'"
+        [class.shadow-sm]="uploadMode === 'link'"
+        [class.text-slate-500]="uploadMode !== 'link'"
+      >
+        <i class="fas fa-link mr-2"></i>Enlace
+      </button>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <!-- Título -->
       <div class="space-y-1">
@@ -204,12 +240,13 @@
         />
       </div>
 
-      <!-- Archivo -->
-      <div class="space-y-1">
+      <!-- Archivo (modo archivo) -->
+      <div *ngIf="uploadMode === 'file'" class="space-y-1">
         <label class="text-sm font-medium text-slate-600"
           >Archivo <span class="text-red-500">*</span></label
         >
         <input
+          #fileInput
           type="file"
           accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
           (change)="onFileSelected($event)"
@@ -220,8 +257,24 @@
         </p>
       </div>
 
-      <!-- Descripción -->
-      <div class="space-y-1 md:col-span-2">
+      <!-- Enlace (modo enlace) -->
+      <div *ngIf="uploadMode === 'link'" class="space-y-1 md:col-span-2">
+        <label class="text-sm font-medium text-slate-600"
+          >URL del enlace <span class="text-red-500">*</span></label
+        >
+        <input
+          type="url"
+          [(ngModel)]="uploadData.link_url"
+          placeholder="https://ejemplo.com/material"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p class="text-[11px] text-slate-400">
+          Pega una URL http o https. Se guardará como enlace, sin subir archivo.
+        </p>
+      </div>
+
+      <!-- Descripción (modo archivo) -->
+      <div *ngIf="uploadMode === 'file'" class="space-y-1 md:col-span-2">
         <label class="text-sm font-medium text-slate-600">Descripción</label>
         <textarea
           [(ngModel)]="uploadData.description"
@@ -246,7 +299,7 @@
               </p>
 
               <p class="text-xs text-blue-600">
-                El archivo estará disponible para todas tus materias y paralelos
+                El material estará disponible para todas tus materias y paralelos
               </p>
             </div>
 

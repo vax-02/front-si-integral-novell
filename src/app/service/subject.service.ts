@@ -115,6 +115,13 @@ export class SubjectService {
     });
   }
 
+  /** Para enlaces devuelve { type: 'link', url }; para archivos el backend devuelve un blob. */
+  getMaterialAccess(materialId: number): Observable<any> {
+    return this.http.get(this.apiUrl.materials.download(materialId), {
+      headers: this.getHeaders(),
+    });
+  }
+
   private getHeaders() {
     return new HttpHeaders({
       Authorization: `Bearer ${this.auth.token}`,

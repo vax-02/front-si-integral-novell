@@ -19,6 +19,7 @@ import { StudentService } from '../../service/student.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Roles } from '../../core/constants/roles.constants';
 import { BaseModalConfirmComponent } from '../../shared/base-modal-confirm/base-modal-confirm.component';
+import { extractLinkUrl, isLinkMaterial } from '../../shared/utils/link.utils';
 
 @Component({
   selector: 'app-courses',
@@ -954,8 +955,35 @@ export class CoursesComponent implements OnInit {
     });
   }
 
-  viewMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  isLink(material: any): boolean {
+    return isLinkMaterial(material);
+  }
+
+  openLink(material: any) {
+    this.subjectService.getMaterialAccess(material.id).subscribe({
+      next: (resp) => {
+        const url = extractLinkUrl(resp?.url || '');
+        if (!url) {
+          this.toast.error('El enlace no es válido');
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('No se pudo abrir el enlace');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  viewMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
@@ -971,8 +999,13 @@ export class CoursesComponent implements OnInit {
     });
   }
 
-  downloadMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  downloadMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         const newWindow = window.open(url, '_blank');
@@ -983,7 +1016,7 @@ export class CoursesComponent implements OnInit {
         } else {
           const a = document.createElement('a');
           a.href = url;
-          a.download = `archivo_${materialId}`;
+          a.download = `archivo_${material.id}`;
           a.click();
           window.URL.revokeObjectURL(url);
         }

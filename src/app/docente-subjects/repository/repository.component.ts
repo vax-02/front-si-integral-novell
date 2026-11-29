@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { BaseModalComponent } from '../../shared/base-modal/base-modal.component
 import { SubjectService } from '../../service/subject.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { BaseModalConfirmComponent } from '../../shared/base-modal-confirm/base-modal-confirm.component';
+import { extractLinkUrl, isLinkMaterial } from '../../shared/utils/link.utils';
 
 @Component({
   selector: 'app-repository',
@@ -29,9 +30,12 @@ export class RepositoryComponent implements OnInit {
 
   // Formulario subir
   showUploadForm = false;
+  uploadMode: 'file' | 'link' = 'file';
+  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
   uploadData = {
     title: '',
     description: '',
+    link_url: '',
     all_subjects: false,
     subjects: [] as any[],
   };
@@ -111,6 +115,23 @@ export class RepositoryComponent implements OnInit {
   }
 
   // ── Subir material ──
+  openUpload() {
+    this.resetUploadForm();
+    this.showUploadForm = true;
+  }
+
+  onUploadModeChange(mode: 'file' | 'link') {
+    this.uploadMode = mode;
+    this.selectedFile = null;
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  isLink(material: any): boolean {
+    return isLinkMaterial(material);
+  }
+
   onFileSelected(event: any) {
     const file = event.target.files[0] || null;
     if (!file) {
@@ -183,7 +204,24 @@ export class RepositoryComponent implements OnInit {
   }
 
   submitUpload() {
-    if (!this.uploadData.title || !this.selectedFile) return;
+    if (!this.uploadData.title) {
+      this.toast.error('Ingresa un título');
+      return;
+    }
+
+    if (this.uploadMode === 'file' && !this.selectedFile) {
+      this.toast.error('Selecciona un archivo');
+      return;
+    }
+
+    let linkText = '';
+    if (this.uploadMode === 'link') {
+      if (!extractLinkUrl(this.uploadData.link_url)) {
+        this.toast.error('Ingresa una URL válida (http o https)');
+        return;
+      }
+      linkText = this.uploadData.link_url.trim();
+    }
 
     let selections: any[];
 
@@ -217,8 +255,15 @@ export class RepositoryComponent implements OnInit {
       });
     });
     formData.append('title', this.uploadData.title);
-    formData.append('description', this.uploadData.description || '');
-    formData.append('file', this.selectedFile, this.selectedFile.name);
+
+    if (this.uploadMode === 'file' && this.selectedFile) {
+      formData.append('description', this.uploadData.description || '');
+      formData.append('file', this.selectedFile, this.selectedFile.name);
+    } else {
+      // El texto/URL se guarda en "description" (TEXT) y se envía además como "link".
+      formData.append('description', linkText);
+      formData.append('link', linkText);
+    }
 
     this.subjectService.createMaterial(formData).subscribe({
       next: () => {
@@ -235,9 +280,13 @@ export class RepositoryComponent implements OnInit {
   }
 
   resetUploadForm() {
-    this.uploadData = { title: '', description: '', all_subjects: false, subjects: [] };
+    this.uploadData = { title: '', description: '', link_url: '', all_subjects: false, subjects: [] };
     this.subjects.forEach(s => (s.selected = false));
+    this.uploadMode = 'file';
     this.selectedFile = null;
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
     this.showUploadForm = false;
   }
 
@@ -349,9 +398,14 @@ export class RepositoryComponent implements OnInit {
     this.subjects.forEach(s => (s.editSelected = false));
   }
 
-  // ── Ver archivo ──
-  viewMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  // ── Ver archivo / abrir enlace ──
+  viewMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
@@ -359,8 +413,24 @@ export class RepositoryComponent implements OnInit {
           window.URL.revokeObjectURL(url);
         }, 1000);
       },
-      error: (err) => {
+      error: () => {
         this.toast.error('Error al abrir el archivo');
+      }
+    });
+  }
+
+  openLink(material: any) {
+    this.subjectService.getMaterialAccess(material.id).subscribe({
+      next: (resp) => {
+        const url = extractLinkUrl(resp?.url || '');
+        if (!url) {
+          this.toast.error('El enlace no es válido');
+          return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      },
+      error: () => {
+        this.toast.error('No se pudo abrir el enlace');
       }
     });
   }
@@ -394,8 +464,13 @@ export class RepositoryComponent implements OnInit {
   }
 
   // ── Descargar ──
-  downloadMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  downloadMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob : Blob) => {
         const url = window.URL.createObjectURL(blob);
         // Abrir en nueva ventana
@@ -409,12 +484,12 @@ export class RepositoryComponent implements OnInit {
           // Si el popup fue bloqueado, descargar directamente
           const a = document.createElement('a');
           a.href = url;
-          a.download = `archivo_${materialId}`; // O extraer el nombre del header
+          a.download = `archivo_${material.id}`;
           a.click();
           window.URL.revokeObjectURL(url);
         }
       },
-      error:(err) =>{
+      error: () =>{
         this.toast.error('Error al descargar');
       }
     })

@@ -5,6 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { API_ENDPOINTS } from '../../config/api-endpoints';
 import { SubjectService } from '../../service/subject.service';
 import { ToastService } from '../../shared/services/toast.service';
+import { extractLinkUrl, isLinkMaterial } from '../../shared/utils/link.utils';
 
 @Component({
   selector: 'app-materials',
@@ -67,24 +68,54 @@ export class MaterialsComponent implements OnInit {
     this.groupedMaterials = Array.from(groups.values());
   }
 
-  downloadMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  isLink(material: any): boolean {
+    return isLinkMaterial(material);
+  }
+
+  openLink(material: any) {
+    this.subjectService.getMaterialAccess(material.id).subscribe({
+      next: (resp) => {
+        const url = extractLinkUrl(resp?.url || '');
+        if (!url) {
+          this.toast.error('El enlace no es válido');
+          return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      },
+      error: () => {
+        this.toast.error('No se pudo abrir el enlace');
+      },
+    });
+  }
+
+  downloadMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `material_${materialId}`;
+        a.download = `material_${material.id}`;
         a.click();
         window.URL.revokeObjectURL(url);
       },
-      error: (err) => {
+      error: () => {
         this.toast.error('Error al descargar');
       },
     });
   }
 
-  viewMaterial(materialId: number) {
-    this.subjectService.dowloadFile(materialId).subscribe({
+  viewMaterial(material: any) {
+    if (this.isLink(material)) {
+      this.openLink(material);
+      return;
+    }
+
+    this.subjectService.dowloadFile(material.id).subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
@@ -92,7 +123,7 @@ export class MaterialsComponent implements OnInit {
           window.URL.revokeObjectURL(url);
         }, 1000);
       },
-      error: (err) => {
+      error: () => {
         this.toast.error('Error al abrir el archivo');
       },
     });
@@ -107,6 +138,7 @@ export class MaterialsComponent implements OnInit {
 
   getFileIcon(fileType: string | null): string {
     if (!fileType) return 'fa-file';
+    if (fileType === 'link') return 'fa-link';
     if (fileType.includes('pdf')) return 'fa-file-pdf';
     if (fileType.includes('image')) return 'fa-file-image';
     if (fileType.includes('video')) return 'fa-file-video';
@@ -118,6 +150,7 @@ export class MaterialsComponent implements OnInit {
 
   getFileColor(fileType: string | null): string {
     if (!fileType) return 'bg-slate-400';
+    if (fileType === 'link') return 'bg-violet-400';
     if (fileType.includes('pdf')) return 'bg-red-400';
     if (fileType.includes('image')) return 'bg-blue-400';
     if (fileType.includes('video')) return 'bg-green-400';

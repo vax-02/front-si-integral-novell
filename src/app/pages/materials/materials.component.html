@@ -50,7 +50,7 @@
           </div>
         </div>
         <span class="text-xs text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-200">
-          {{ group.items.length }} archivo{{ group.items.length !== 1 ? 's' : '' }}
+          {{ group.items.length }} material{{ group.items.length !== 1 ? 'es' : '' }}
         </span>
       </div>
 
@@ -77,11 +77,11 @@
 
           <!-- Acciones -->
           <div class="flex gap-2 flex-shrink-0">
-            <button (click)="viewMaterial(material.id)" title="Ver archivo"
+            <button (click)="viewMaterial(material)" [title]="isLink(material) ? 'Abrir enlace' : 'Ver archivo'"
               class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-200 transition flex items-center justify-center">
-              <i class="fas fa-eye text-xs"></i>
+              <i class="fas text-xs" [class.fa-link]="isLink(material)" [class.fa-eye]="!isLink(material)"></i>
             </button>
-            <button (click)="downloadMaterial(material.id)" title="Descargar"
+            <button *ngIf="!isLink(material)" (click)="downloadMaterial(material)" title="Descargar"
               class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 hover:bg-blue-200 transition flex items-center justify-center">
               <i class="fas fa-download text-xs"></i>
             </button>
