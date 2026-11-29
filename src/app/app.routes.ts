@@ -57,6 +57,7 @@ export const routes: Routes = [
     { path: 'institution', canActivate: [roleGuard], data: { roles: [Roles.ADMIN.id] }, loadComponent: () => import('./pages/institution/institution.component').then(m => m.InstitutionComponent) },
 
     //general
+    { path: 'avisos', canActivate: [authGuard], loadComponent: () => import('./pages/announcements/announcements.component').then(m => m.AnnouncementsComponent) },
     { path: 'profile', canActivate: [roleGuard], data: { roles: [Roles.ADMIN.id, Roles.DOCENTE.id, Roles.ESTUDIANTE.id, Roles.SECRETARIA.id] }, loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent) },
     { path: 'password', canActivate: [roleGuard], data: { roles: [Roles.ADMIN.id, Roles.DOCENTE.id, Roles.ESTUDIANTE.id, Roles.SECRETARIA.id] }, loadComponent: () => import('./pages/change-password/change-password.component').then(m => m.ChangePasswordComponent) },
   ] },

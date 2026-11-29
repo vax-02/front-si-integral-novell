@@ -89,6 +89,12 @@ export const API_ENDPOINTS = {
     getActiveByCareer: (careerId: number, gestion: number) => `${API_BASE_URL}/careers/${careerId}/active-students/${gestion}`,
   },
 
+  announcements: {
+    index: `${API_BASE_URL}/announcements`,
+    store: `${API_BASE_URL}/announcements`,
+    update: (id: number) => `${API_BASE_URL}/announcements/${id}`,
+    delete: (id: number) => `${API_BASE_URL}/announcements/${id}`,
+  },
   materials: {
     index: `${API_BASE_URL}/materials`,
     store: `${API_BASE_URL}/materials`,

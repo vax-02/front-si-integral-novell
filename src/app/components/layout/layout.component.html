@@ -45,6 +45,15 @@
     <!-- NAV -->
     <nav class="flex-1 px-3 py-4 space-y-2 overflow-y-auto">
 
+      <!-- DISPONIBLE PARA TODOS LOS ROLES -->
+      <a routerLink="/home/avisos" routerLinkActive="text-blue-600"
+        class="flex items-center p-3 rounded-xl hover:bg-slate-50 transition-colors group"
+        [ngClass]="collapsed && !isMobile ? 'justify-center' : 'gap-4'"
+        (click)="isMobile ? collapsed = true : null">
+        <i class="fa-solid fa-bullhorn text-slate-500 group-hover:text-blue-600 text-lg"></i>
+        <span *ngIf="!collapsed || isMobile" class="text-xs font-bold uppercase text-slate-400">Avisos</span>
+      </a>
+
       @if(Roles.ESTUDIANTE.id === user.currentRole.id) {
       <!-- SECCION DEL ESTUDIANTE-->
       <div>
