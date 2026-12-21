@@ -60,6 +60,7 @@ export class GradesComponent implements OnInit, OnDestroy {
   publishConfirmTitle = '';
   publishConfirmMessage = '';
   publishConfirmText = '';
+  selectedYear = new Date().getFullYear();
 
   subjectConfig: any = null;
   editingConfig = false;
@@ -242,7 +243,7 @@ export class GradesComponent implements OnInit, OnDestroy {
     this.http
       .get<any>(url, {
         headers: this.getHeaders(),
-        params: { subject_id: this.selectedSubject.id },
+        params: { subject_id: this.selectedSubject.id, year: this.selectedYear },
       })
       .subscribe({
         next: (resp) => {
@@ -299,6 +300,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       course_id: courseId,
       parallel_id: parallelId,
       evaluation_column_id: columnId,
+      year: this.selectedYear,
       grade: value !== '' ? Number(value) : null,
     };
 
@@ -360,6 +362,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       subject_id: this.selectedSubject.id,
       course_id: courseId,
       parallel_id: parallelId,
+      year: this.selectedYear,
       recovery_grade: value !== '' ? Number(value) : null,
     };
 
@@ -559,6 +562,7 @@ export class GradesComponent implements OnInit, OnDestroy {
     const body = {
       subject_id: this.selectedSubject.id,
       parallel_id: parallelId,
+      year: this.selectedYear,
       theory_weight: this.configTheoryWeight / 100,
       practice_weight: this.configPracticeWeight / 100,
       num_parciales: this.configNumParciales,
@@ -612,6 +616,7 @@ export class GradesComponent implements OnInit, OnDestroy {
     const body = {
       subject_id: this.selectedSubject.id,
       parallel_id: this.selectedSubject.parallel_id || this.parallel?.id,
+      year: this.selectedYear,
     };
     const endpoint = action === 'publish'
       ? API_ENDPOINTS.grades.publish
@@ -631,9 +636,10 @@ export class GradesComponent implements OnInit, OnDestroy {
         this.publishing = false;
         this.publishConfirmOpen = false;
         this.publishAction = null;
-        this.toast.error(err?.error?.error || (action === 'publish'
+        const msg = err?.error?.error || (action === 'publish'
           ? 'Error al publicar notas'
-          : 'Error al despublicar notas'));
+          : 'Error al despublicar notas');
+        this.toast.error(msg);
       },
     });
   }
@@ -649,6 +655,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       queryParams: {
         subject_id: this.selectedSubject.id,
         parallel_id: parallelId,
+        year: this.selectedYear,
       }
     });
   }

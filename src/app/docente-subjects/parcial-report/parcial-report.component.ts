@@ -21,6 +21,7 @@ export class ParcialReportComponent implements OnInit {
 
   subjectId: number = 0;
   parallelId: number = 0;
+  selectedYear = new Date().getFullYear();
 
   constructor(
     private http: HttpClient,
@@ -55,6 +56,7 @@ export class ParcialReportComponent implements OnInit {
         params: {
           subject_id: this.subjectId,
           parallel_id: this.parallelId,
+          year: this.selectedYear,
         },
       })
       .subscribe({
@@ -80,6 +82,7 @@ export class ParcialReportComponent implements OnInit {
         params: {
           subject_id: this.subjectId,
           parallel_id: this.parallelId,
+          year: this.selectedYear,
         },
         responseType: 'blob',
       })
