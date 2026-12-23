@@ -726,11 +726,115 @@ export class StudentsComponent {
     });
   }
 
+  // ============ Gestión de materias (repetir/reinscribir) ============
+  openManageSubjects(sc: any) {
+    if (!this.selectedStudent) return;
+    this.manageSubjectsCareerId = sc.career?.id || sc.career_id;
+    this.manageSubjectsCareerName = sc.career?.name || ('Carrera #' + this.manageSubjectsCareerId);
+    this.manageSubjectsList = [];
+    this.modalManageSubjects = true;
+    this.loadManageSubjects();
+  }
+
+  closeManageSubjects() {
+    this.modalManageSubjects = false;
+    this.manageSubjectsCareerId = null;
+    this.manageSubjectsCareerName = '';
+    this.manageSubjectsList = [];
+  }
+
+  loadManageSubjects() {
+    if (!this.selectedStudent || !this.manageSubjectsCareerId) return;
+    this.manageSubjectsLoading = true;
+    this.studentService.getCareerSubjects(this.selectedStudent.id, this.manageSubjectsCareerId).subscribe({
+      next: (res: any) => {
+        this.manageSubjectsList = (res.subjects || []).map((s: any) => ({
+          ...s,
+          enrolled: !!s.enrolled,
+          status: s.status || 'No inscrito',
+        }));
+        this.manageSubjectsLoading = false;
+      },
+      error: () => {
+        this.manageSubjectsLoading = false;
+        this.toast.error('Error al cargar materias del estudiante');
+      }
+    });
+  }
+
+  getManageSubjectsByLevel(): { level: number; subjects: any[] }[] {
+    const groups: { level: number; subjects: any[] }[] = [];
+    const sorted = [...this.manageSubjectsList].sort((a, b) => (a.level - b.level) || String(a.name).localeCompare(String(b.name)));
+    for (const s of sorted) {
+      let g = groups.find(x => x.level === s.level);
+      if (!g) { g = { level: s.level, subjects: [] }; groups.push(g); }
+      g.subjects.push(s);
+    }
+    return groups;
+  }
+
+  isManageSubjectReadonly(s: any): boolean {
+    return s.observation === 'Aprobado' || s.observation === 'Aprobado con recuperación';
+  }
+
+  markManageFailedAsRegistered() {
+    let changed = 0;
+    for (const s of this.manageSubjectsList) {
+      if (this.isManageSubjectReadonly(s)) continue;
+      if (s.status !== 'Registrado' || !s.enrolled) { s.status = 'Registrado'; s.enrolled = true; changed++; }
+    }
+    if (changed === 0) this.toast.info('No hay materias reprobadas/faltantes para reinscribir');
+    else this.toast.success(`${changed} materia(s) marcadas como Registrado. Guarde cambios para confirmar.`);
+  }
+
+  setManageSubjectStatus(s: any, status: string) {
+    if (this.isManageSubjectReadonly(s)) return;
+    s.status = status;
+    s.enrolled = status === 'Registrado' || status === 'Falta';
+  }
+
+  saveManageSubjects() {
+    if (!this.selectedStudent || !this.manageSubjectsCareerId) return;
+    this.manageSubjectsSaving = true;
+    const subjects = this.manageSubjectsList
+      .filter(s => !this.isManageSubjectReadonly(s))
+      .filter(s => s.enrolled || s.status === 'Registrado')
+      .map(s => ({ subject_id: s.id, status: s.status }));
+    this.studentService.assignSubjects(this.selectedStudent.id, this.manageSubjectsCareerId, subjects).subscribe({
+      next: () => {
+        this.manageSubjectsSaving = false;
+        this.toast.success('Materias actualizadas correctamente');
+        this.closeManageSubjects();
+        this.loadStudents();
+      },
+      error: () => {
+        this.manageSubjectsSaving = false;
+        this.toast.error('Error al guardar materias');
+      }
+    });
+  }
+
   // ============ Pestaña 3: Dar de Baja / Readmisión ============
   modalConfirmBajaReadmision : boolean = false
   careerSelectId: number = 0;
   modalConfirmReinstate = false;
   careerToReinstate: number | null = null;
+
+  // Readmisión: límite y selección por materia
+  reinstateSubjectLimit: number = 6;
+  reinstatePreview: any = null;
+  reinstateLoading = false;
+  reinstateSubjectSelection: Record<number, string> = {};
+  reinstateSelectedParallelId: number | null = null;
+
+  // Gestionar/Reinscribir materias (repetición)
+  modalManageSubjects = false;
+  manageSubjectsCareerId: number | null = null;
+  manageSubjectsCareerName = '';
+  manageSubjectsList: any[] = [];
+  manageSubjectsLoading = false;
+  manageSubjectsSaving = false;
+  reinstateTargetLevel: number = 0;
 
   confirmWithdraw(careerId:number){
     this.careerSelectId = careerId;
@@ -759,15 +863,161 @@ export class StudentsComponent {
   }
 
   confirmReinstate(careerId: number): void {
+    if (!this.selectedStudent) return;
     this.careerToReinstate = careerId;
+    this.reinstatePreview = null;
+    this.reinstateSubjectLimit = 6;
+    this.reinstateSubjectSelection = {};
     this.modalConfirmReinstate = true;
+    this.reinstateLoading = true;
+
+    // Pedir preview con límite amplio; el límite real se ajusta al nivel correspondiente al cargar.
+    this.studentService.previewReinstateCareer(this.selectedStudent.id, careerId, 99).subscribe({
+      next: (res) => {
+        this.reinstatePreview = res;
+        this.reinstateSubjectSelection = {};
+        const items = (res?.assignments?.items || []);
+
+        // Nivel correspondiente al reingreso (nivel del paralelo previo)
+        const targetLevel = Number(res?.target_level || res?.previous_parallel?.course?.level || 0);
+        this.reinstateTargetLevel = targetLevel;
+        const levelItems = targetLevel > 0
+          ? items.filter((it: any) => Number(it.level) === targetLevel)
+          : items;
+
+        // Por defecto: no asignar todo
+        for (const it of items) {
+          this.reinstateSubjectSelection[it.subject_id] = 'no-asignar';
+        }
+
+        // Auto-asignar TODAS las materias del nivel correspondiente que se puedan (cumplen prerrequisito)
+        let assigned = 0;
+        for (const it of levelItems) {
+          if (it?.prerequisite_met && it?.resulting_status !== 'Reprobado' && it?.action !== 'kept') {
+            this.reinstateSubjectSelection[it.subject_id] = 'assign';
+            assigned++;
+          }
+        }
+
+        // Límite por defecto = cantidad de materias del nivel correspondiente (o al menos las asignadas)
+        const targetLevelCount = Number(res?.target_level_subject_count || 0);
+        const fallbackCount = levelItems.length > 0 ? levelItems.length : (items.length || 6);
+        this.reinstateSubjectLimit = Math.max(targetLevelCount || fallbackCount, assigned, 0);
+
+        this.reinstateSelectedParallelId = res?.default_parallel_id ?? null;
+        this.reinstateLoading = false;
+      },
+      error: (err) => {
+        this.reinstateLoading = false;
+        this.toast.error(err?.error?.error || 'Error al preparar readmisión');
+        this.closeReinstateModal();
+      }
+    });
+  }
+
+  get reinstateAssignedCount(): number {
+    const items = this.reinstatePreview?.assignments?.items || [];
+    return items.filter((it: any) => this.reinstateSubjectSelection[it.subject_id] === 'assign').length;
+  }
+
+  onReinstateLimitChange(): void {
+    const n = Number(this.reinstateSubjectLimit);
+    if (!Number.isFinite(n) || n < 0) {
+      this.reinstateSubjectLimit = 0;
+    } else {
+      this.reinstateSubjectLimit = Math.floor(n);
+    }
+    // Si el nuevo límite es menor, desasignar excedentes respetando prioridad (nivel inferior primero).
+    this.enforceReinstateLimit();
+  }
+
+  /** Mantiene solo hasta el límite las materias asignadas, priorizando nivel correspondiente y luego nivel inferior. */
+  enforceReinstateLimit(): void {
+    const target = Number(this.reinstateTargetLevel || 0);
+    const items = [...(this.reinstatePreview?.assignments?.items || [])]
+      .sort((a: any, b: any) => {
+        const aTarget = target > 0 && Number(a.level) === target ? 0 : 1;
+        const bTarget = target > 0 && Number(b.level) === target ? 0 : 1;
+        return (aTarget - bTarget) || (a.level - b.level) || String(a.name).localeCompare(String(b.name));
+      });
+    const limit = Number(this.reinstateSubjectLimit) || 0;
+    let assigned = 0;
+    for (const it of items) {
+      if (this.reinstateSubjectSelection[it.subject_id] === 'assign') {
+        if (assigned < limit && it.prerequisite_met) {
+          assigned++;
+        } else {
+          this.reinstateSubjectSelection[it.subject_id] = 'no-asignar';
+        }
+      }
+    }
+  }
+
+  canAssignReinstateSubject(item: any): boolean {
+    if (!item?.prerequisite_met) return false;
+    if (this.reinstateSubjectSelection[item.subject_id] === 'assign') return true;
+    const limit = Number(this.reinstateSubjectLimit) || 0;
+    return this.reinstateAssignedCount < limit;
+  }
+
+  reinstateAssignDisabledReason(item: any): string {
+    if (!item?.prerequisite_met) return ' (sin prerrequisito)';
+    const limit = Number(this.reinstateSubjectLimit) || 0;
+    if (this.reinstateSubjectSelection[item.subject_id] !== 'assign' && this.reinstateAssignedCount >= limit) {
+      return ' (límite alcanzado)';
+    }
+    return '';
+  }
+
+
+  onReinstateSelectionChange(item: any, value: string): void {
+    if (value === 'assign') {
+      if (!item.prerequisite_met) {
+        this.toast.error(`No cumple prerrequisito: ${item.prerequisite_sigla || 'N/A'}`);
+        this.reinstateSubjectSelection[item.subject_id] = 'no-asignar';
+        return;
+      }
+      const limit = Number(this.reinstateSubjectLimit) || 0;
+      const currentAssigned = this.reinstateAssignedCount;
+      // currentAssigned ya incluye el valor recién seteado por ngModel? depende; aseguramos contando sin este
+      const assignedWithoutThis = (this.reinstatePreview?.assignments?.items || [])
+        .filter((it: any) => it.subject_id !== item.subject_id && this.reinstateSubjectSelection[it.subject_id] === 'assign').length;
+      if (assignedWithoutThis >= limit) {
+        this.toast.error(`Límite de ${limit} materia(s) alcanzado. Aumente el límite o quite otra materia.`);
+        this.reinstateSubjectSelection[item.subject_id] = 'no-asignar';
+        return;
+      }
+      this.reinstateSubjectSelection[item.subject_id] = 'assign';
+    } else {
+      this.reinstateSubjectSelection[item.subject_id] = 'no-asignar';
+    }
+  }
+
+  closeReinstateModal(): void {
+    this.modalConfirmReinstate = false;
+    this.careerToReinstate = null;
+    this.reinstatePreview = null;
+    this.reinstateLoading = false;
+    this.reinstateSubjectSelection = {};
+    this.reinstateSubjectLimit = 6;
+    this.reinstateSelectedParallelId = null;
+    this.reinstateTargetLevel = 0;
   }
 
   reinstate() {
-    if (this.careerToReinstate === null) return;
+    if (this.careerToReinstate === null || !this.selectedStudent) return;
+    if (!this.reinstateSelectedParallelId) {
+      this.toast.error('Seleccione un paralelo para la readmisión');
+      return;
+    }
 
     this.saving = true;
-    this.studentService.reinstateCareer(this.selectedStudent!.id, this.careerToReinstate).subscribe({
+    const payload: any = {
+      max_subjects: Number(this.reinstateSubjectLimit) || 0,
+      selections: this.reinstateSubjectSelection,
+      parallel_id: this.reinstateSelectedParallelId,
+    };
+    this.studentService.reinstateCareer(this.selectedStudent.id, this.careerToReinstate, payload).subscribe({
       next: () => {
         this.toast.success('Readmisión procesada');
         this.loadStudents();
@@ -776,14 +1026,11 @@ export class StudentsComponent {
           this.studentCareers = res.student.student_careers || [];
         });
         this.saving = false;
-        this.modalConfirmReinstate = false;
-        this.careerToReinstate = null;
+        this.closeReinstateModal();
       },
       error: (err) => {
         this.toast.error(err.error?.error || 'Error al procesar readmisión');
         this.saving = false;
-        this.modalConfirmReinstate = false;
-        this.careerToReinstate = null;
       }
     });
   }
