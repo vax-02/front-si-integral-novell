@@ -243,7 +243,7 @@ export class GradesComponent implements OnInit, OnDestroy {
     this.http
       .get<any>(url, {
         headers: this.getHeaders(),
-        params: { subject_id: this.selectedSubject.id, year: this.selectedYear },
+        params: { subject_id: this.selectedSubject.id },
       })
       .subscribe({
         next: (resp) => {
@@ -256,6 +256,8 @@ export class GradesComponent implements OnInit, OnDestroy {
           this.parallel = resp.parallel || null;
           this.isPublished = resp.published || false;
           this.subjectConfig = resp.subject || null;
+          // La gestión se muestra como referencia (no editable) para evitar registrar/editar en una gestión incorrecta.
+          this.selectedYear = resp.year || new Date().getFullYear();
 
           if (this.subjectConfig) {
             this.configTheoryWeight = this.subjectConfig.theory_weight * 100;
@@ -300,7 +302,6 @@ export class GradesComponent implements OnInit, OnDestroy {
       course_id: courseId,
       parallel_id: parallelId,
       evaluation_column_id: columnId,
-      year: this.selectedYear,
       grade: value !== '' ? Number(value) : null,
     };
 
@@ -362,7 +363,6 @@ export class GradesComponent implements OnInit, OnDestroy {
       subject_id: this.selectedSubject.id,
       course_id: courseId,
       parallel_id: parallelId,
-      year: this.selectedYear,
       recovery_grade: value !== '' ? Number(value) : null,
     };
 
@@ -562,7 +562,6 @@ export class GradesComponent implements OnInit, OnDestroy {
     const body = {
       subject_id: this.selectedSubject.id,
       parallel_id: parallelId,
-      year: this.selectedYear,
       theory_weight: this.configTheoryWeight / 100,
       practice_weight: this.configPracticeWeight / 100,
       num_parciales: this.configNumParciales,
@@ -616,7 +615,6 @@ export class GradesComponent implements OnInit, OnDestroy {
     const body = {
       subject_id: this.selectedSubject.id,
       parallel_id: this.selectedSubject.parallel_id || this.parallel?.id,
-      year: this.selectedYear,
     };
     const endpoint = action === 'publish'
       ? API_ENDPOINTS.grades.publish
@@ -655,8 +653,7 @@ export class GradesComponent implements OnInit, OnDestroy {
       queryParams: {
         subject_id: this.selectedSubject.id,
         parallel_id: parallelId,
-        year: this.selectedYear,
-      }
+        }
     });
   }
 

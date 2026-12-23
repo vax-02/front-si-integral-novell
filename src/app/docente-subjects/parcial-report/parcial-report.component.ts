@@ -56,7 +56,6 @@ export class ParcialReportComponent implements OnInit {
         params: {
           subject_id: this.subjectId,
           parallel_id: this.parallelId,
-          year: this.selectedYear,
         },
       })
       .subscribe({
@@ -82,7 +81,6 @@ export class ParcialReportComponent implements OnInit {
         params: {
           subject_id: this.subjectId,
           parallel_id: this.parallelId,
-          year: this.selectedYear,
         },
         responseType: 'blob',
       })
