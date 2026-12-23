@@ -1,284 +1,326 @@
 <div>
 
-  <!-- ═══════════════ CARGA · SKELETON ═══════════════ -->
-  <div *ngIf="loading" class="space-y-8">
-
-    <!-- Encabezado -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+  <div *ngIf="loading" class="space-y-6">
+    <!-- header + filtros -->
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
       <div class="space-y-2">
         <div class="h-8 w-64 bg-slate-200 rounded-lg animate-pulse"></div>
-        <div class="h-4 w-80 max-w-full bg-slate-200 rounded animate-pulse"></div>
+        <div class="h-4 w-96 max-w-full bg-slate-200 rounded animate-pulse"></div>
       </div>
-      <div class="space-y-2 text-right">
-        <div class="h-4 w-24 bg-slate-200 rounded animate-pulse ml-auto"></div>
-        <div class="h-6 w-14 bg-slate-200 rounded animate-pulse ml-auto"></div>
-      </div>
-    </div>
-
-    <!-- Asiento principal -->
-    <div class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 md:p-8">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-        <div class="space-y-3">
-          <div class="h-4 w-40 bg-slate-200 rounded animate-pulse"></div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="space-y-1">
+          <div class="h-3 w-14 bg-slate-200 rounded animate-pulse"></div>
+          <div class="h-10 w-36 bg-slate-200 rounded-lg animate-pulse"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="h-3 w-14 bg-slate-200 rounded animate-pulse"></div>
           <div class="h-10 w-72 max-w-full bg-slate-200 rounded-lg animate-pulse"></div>
-          <div class="h-4 w-56 bg-slate-200 rounded animate-pulse"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-8 md:gap-12">
-          <div class="space-y-2">
-            <div class="h-4 w-24 bg-slate-200 rounded animate-pulse"></div>
-            <div class="h-7 w-28 bg-slate-200 rounded-lg animate-pulse"></div>
-          </div>
-          <div class="space-y-2">
-            <div class="h-4 w-24 bg-slate-200 rounded animate-pulse"></div>
-            <div class="h-7 w-20 bg-slate-200 rounded-lg animate-pulse"></div>
-          </div>
         </div>
       </div>
     </div>
 
-    <!-- KPIs -->
+    <!-- KPIs principales -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-      <div *ngFor="let i of [1, 2, 3, 4]"
-        class="bg-white rounded-xl shadow-sm border p-6 space-y-3">
-        <div class="h-4 w-24 bg-slate-200 rounded animate-pulse"></div>
-        <div class="h-9 w-16 bg-slate-200 rounded-lg animate-pulse"></div>
-        <div class="h-3 w-32 bg-slate-200 rounded animate-pulse"></div>
+      <div *ngFor="let i of [1,2,3,4]" class="bg-white rounded-xl border p-6 space-y-3">
+        <div class="h-4 w-32 bg-slate-200 rounded animate-pulse"></div>
+        <div class="h-9 w-28 bg-slate-200 rounded-lg animate-pulse"></div>
+        <div class="h-3 w-40 bg-slate-200 rounded animate-pulse"></div>
       </div>
     </div>
 
-    <!-- Finanzas -->
-    <div class="bg-white rounded-xl shadow-sm border p-6">
-      <div class="flex items-baseline justify-between mb-6">
-        <div class="h-5 w-40 bg-slate-200 rounded animate-pulse"></div>
+    <!-- KPIs secundarios -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div *ngFor="let i of [1,2,3,4,5,6]" class="bg-white rounded-xl border p-4 space-y-2">
         <div class="h-3 w-20 bg-slate-200 rounded animate-pulse"></div>
+        <div class="h-6 w-20 bg-slate-200 rounded animate-pulse"></div>
+        <div class="h-2.5 w-16 bg-slate-100 rounded animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- ingresos por mes -->
+    <div class="bg-white rounded-xl border p-6">
+      <div class="flex justify-between mb-6">
+        <div class="space-y-2"><div class="h-5 w-56 bg-slate-200 rounded animate-pulse"></div><div class="h-3 w-40 bg-slate-200 rounded animate-pulse"></div></div>
+        <div class="h-3 w-28 bg-slate-200 rounded animate-pulse"></div>
       </div>
       <div class="h-72 bg-slate-100 rounded-xl animate-pulse"></div>
     </div>
 
-    <!-- Académico -->
+    <!-- finanzas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-xl border p-6">
+        <div class="h-5 w-40 bg-slate-200 rounded animate-pulse mb-6"></div>
+        <div class="h-64 bg-slate-100 rounded-xl animate-pulse"></div>
+      </div>
+      <div class="bg-white rounded-xl border p-6">
+        <div class="h-5 w-36 bg-slate-200 rounded animate-pulse mb-6"></div>
+        <div class="h-64 bg-slate-100 rounded-full animate-pulse max-w-[16rem] mx-auto"></div>
+      </div>
+    </div>
+
+    <!-- matrícula -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border p-6">
-        <div class="h-5 w-44 bg-slate-200 rounded animate-pulse mb-6"></div>
+      <div class="xl:col-span-2 bg-white rounded-xl border p-6">
+        <div class="h-5 w-48 bg-slate-200 rounded animate-pulse mb-6"></div>
         <div class="h-72 bg-slate-100 rounded-xl animate-pulse"></div>
       </div>
-      <div class="xl:col-span-1 bg-white rounded-xl shadow-sm border border-rose-100 p-6">
-        <div class="h-5 w-48 bg-slate-200 rounded animate-pulse mb-6"></div>
-        <div class="space-y-4">
-          <div *ngFor="let i of [1, 2, 3, 4]" class="space-y-2">
-            <div class="flex justify-between gap-4">
-              <div class="h-3.5 w-32 bg-slate-200 rounded animate-pulse"></div>
-              <div class="h-3.5 w-20 bg-slate-200 rounded animate-pulse"></div>
-            </div>
-            <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full w-2/3 bg-slate-200 rounded-full animate-pulse"></div>
-            </div>
-          </div>
-        </div>
+      <div class="bg-white rounded-xl border p-6">
+        <div class="h-5 w-32 bg-slate-200 rounded animate-pulse mb-6"></div>
+        <div class="h-72 bg-slate-100 rounded-xl animate-pulse"></div>
       </div>
     </div>
 
-    <!-- Ocupación + Actividad -->
+    <!-- académico -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div *ngFor="let i of [1,2]" class="bg-white rounded-xl border p-6">
+        <div class="h-5 w-44 bg-slate-200 rounded animate-pulse mb-6"></div>
+        <div class="h-64 bg-slate-100 rounded-xl animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- publicación -->
+    <div class="bg-white rounded-xl border p-6">
+      <div class="flex justify-between mb-6">
+        <div class="space-y-2"><div class="h-5 w-64 bg-slate-200 rounded animate-pulse"></div><div class="h-3 w-56 bg-slate-200 rounded animate-pulse"></div></div>
+        <div class="h-10 w-64 bg-slate-200 rounded-lg animate-pulse"></div>
+      </div>
+      <div class="space-y-3">
+        <div class="h-8 bg-slate-100 rounded animate-pulse"></div>
+        <div *ngFor="let i of [1,2,3,4]" class="h-10 bg-slate-50 rounded animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- ocupación + actividad -->
     <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
-      <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border p-6">
+      <div class="xl:col-span-2 bg-white rounded-xl border p-6">
         <div class="h-5 w-44 bg-slate-200 rounded animate-pulse mb-6"></div>
         <div class="space-y-4">
-          <div *ngFor="let i of [1, 2, 3]" class="space-y-2">
-            <div class="flex justify-between gap-4">
-              <div class="h-3.5 w-28 bg-slate-200 rounded animate-pulse"></div>
-              <div class="h-3.5 w-12 bg-slate-200 rounded animate-pulse"></div>
-            </div>
-            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full w-1/2 bg-slate-200 rounded-full animate-pulse"></div>
-            </div>
+          <div *ngFor="let i of [1,2,3,4]" class="space-y-2">
+            <div class="flex justify-between"><div class="h-3 w-40 bg-slate-200 rounded animate-pulse"></div><div class="h-3 w-12 bg-slate-200 rounded animate-pulse"></div></div>
+            <div class="h-2 bg-slate-100 rounded-full animate-pulse"></div>
           </div>
         </div>
       </div>
-      <div class="xl:col-span-3 bg-white rounded-xl shadow-sm border p-6">
-        <div class="flex items-baseline justify-between mb-4">
-          <div class="h-5 w-44 bg-slate-200 rounded animate-pulse"></div>
-          <div class="h-3 w-40 bg-slate-200 rounded animate-pulse"></div>
-        </div>
-        <div class="divide-y divide-slate-100">
-          <div *ngFor="let i of [1, 2, 3, 4]" class="flex items-center gap-4 py-3">
-            <div class="w-10 h-10 rounded-full bg-slate-200 animate-pulse flex-shrink-0"></div>
-            <div class="flex-1 space-y-2">
-              <div class="h-3.5 w-44 bg-slate-200 rounded animate-pulse"></div>
-              <div class="h-3 w-28 bg-slate-200 rounded animate-pulse"></div>
-            </div>
-            <div class="space-y-2 text-right">
-              <div class="h-3.5 w-20 bg-slate-200 rounded animate-pulse ml-auto"></div>
-              <div class="h-3 w-16 bg-slate-200 rounded animate-pulse ml-auto"></div>
-            </div>
+      <div class="xl:col-span-3 bg-white rounded-xl border p-6">
+        <div class="h-5 w-52 bg-slate-200 rounded animate-pulse mb-6"></div>
+        <div class="space-y-4">
+          <div *ngFor="let i of [1,2,3,4,5]" class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-slate-200 animate-pulse"></div>
+            <div class="flex-1 space-y-2"><div class="h-3 w-48 bg-slate-200 rounded animate-pulse"></div><div class="h-3 w-32 bg-slate-100 rounded animate-pulse"></div></div>
+            <div class="h-4 w-16 bg-slate-200 rounded animate-pulse"></div>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 
-  <!-- ═══════════════ ERROR ═══════════════ -->
-  <div *ngIf="!loading && error"
-    class="bg-white rounded-xl shadow-sm border border-rose-200 p-12 text-center">
-    <p class="text-rose-600 font-semibold">No se pudo cargar el registro</p>
-    <p class="text-sm text-slate-500 mt-2">
-      Verifica que el servicio esté activo e inténtalo de nuevo.
-    </p>
-    <button (click)="loadDashboardData()"
-      class="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
-      Reintentar
-    </button>
+  <div *ngIf="!loading && error" class="bg-white rounded-xl shadow-sm border border-rose-200 p-12 text-center">
+    <p class="text-rose-600 font-semibold">No se pudo cargar el dashboard</p>
+    <p class="text-sm text-slate-500 mt-2">Verifica que el servicio esté activo e inténtalo de nuevo.</p>
+    <button (click)="loadDashboardData()" class="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Reintentar</button>
   </div>
 
-  <!-- ═══════════════ CONTENIDO ═══════════════ -->
   <ng-container *ngIf="!loading && !error">
     <div class="space-y-8 fade-up">
 
-      <!-- ENCABEZADO -->
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <!-- HEADER + FILTROS -->
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
         <div>
-          <h1 class="text-3xl font-bold text-slate-800">
-            Panel Administrativo
-          </h1>
-          <p class="text-slate-500 mt-1">
-            Resumen general del Instituto
-            <span class="font-bold text-blue-700">NOV</span><span class="font-bold text-red-700">ELL</span>
-            · {{ institution?.name || 'Instituto NOVELL' }}
-          </p>
+          <h1 class="text-2xl font-bold text-slate-800">Panel Administrativo</h1>
+          <p class="text-slate-500 mt-1">Resumen general {{ institution?.name || 'Instituto NOVELL' }}</p>
         </div>
-        <div class="text-right">
-          <p class="text-sm text-slate-500">Gestión Académica</p>
-          <h3 class="font-bold text-blue-700 text-lg">
-            {{ gestion }}
-          </h3>
-        </div>
-      </div>
-
-      <!-- ASIENTO PRINCIPAL: INGRESOS DEL AÑO -->
-      <div class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 md:p-8">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div>
-            <p class="text-sm text-slate-500">Ingresos del año · Neto</p>
-            <h2 class="text-4xl md:text-5xl font-bold text-blue-700 mt-2">
-              Bs. {{ incomeYear | number }}
-            </h2>
-            <p class="text-sm text-slate-400 mt-2">
-              Matrículas, mensualidades y otros conceptos · Gestión {{ gestion }}
-            </p>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Gestión</label>
+            <select [(ngModel)]="selectedGestion" (change)="onFiltersChange()" class="w-full sm:w-36 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option *ngFor="let y of gestionOptions" [ngValue]="y">{{ y }}</option>
+            </select>
           </div>
-          <div class="grid grid-cols-2 gap-8 md:gap-12">
-            <div>
-              <p class="text-sm text-slate-500">Ingresos del mes</p>
-              <p class="text-2xl font-bold text-emerald-600 mt-1">Bs. {{ incomeMonth | number }}</p>
-            </div>
-            <div>
-              <p class="text-sm text-slate-500">Pagos del año</p>
-              <p class="text-2xl font-bold text-blue-700 mt-1">{{ paysYear | number }}</p>
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Carrera</label>
+            <select [(ngModel)]="selectedCareerId" (change)="onFiltersChange()" class="w-full sm:w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option [ngValue]="null">Todas las carreras</option>
+              <option *ngFor="let c of careerOptions" [ngValue]="c.id">{{ c.name }}</option>
+            </select>
           </div>
+          <button *ngIf="selectedCareerId" (click)="clearCareerFilter()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm hover:bg-slate-50">Limpiar</button>
         </div>
       </div>
 
-      <!-- KPIs -->
+      <!-- KPIs PRINCIPALES -->
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         <div class="bg-white rounded-xl shadow-sm border p-6">
-          <p class="text-slate-500 text-sm">Estudiantes Activos</p>
-          <h2 class="text-4xl font-bold text-blue-700 mt-2">{{ totalStudents }}</h2>
-          <p class="text-green-600 text-sm mt-3">{{ assignedStudents }} con cupo asignado</p>
+          <p class="text-slate-500 text-sm">Ingresos netos (gestión)</p>
+          <h2 class="text-3xl font-bold text-blue-700 mt-2">Bs. {{ incomeYear | number }}</h2>
+          <p class="text-xs mt-3">
+            <span *ngIf="incomeYearDelta !== null" class="font-semibold" [class.text-emerald-600]="incomeYearDelta >= 0" [class.text-rose-600]="incomeYearDelta < 0">
+              {{ incomeYearDelta >= 0 ? '▲' : '▼' }} {{ incomeYearDelta }}% vs {{ gestion - 1 }}
+            </span>
+            <span *ngIf="incomeYearDelta === null" class="text-slate-400">Sin base comparativa {{ gestion - 1 }}</span>
+          </p>
         </div>
-
         <div class="bg-white rounded-xl shadow-sm border p-6">
-          <p class="text-slate-500 text-sm">Docentes Activos</p>
-          <h2 class="text-4xl font-bold text-blue-700 mt-2">{{ totalDocentes }}</h2>
-          <p class="text-green-600 text-sm mt-3">Planta académica</p>
+          <p class="text-slate-500 text-sm">Estudiantes activos</p>
+          <h2 class="text-3xl font-bold text-blue-700 mt-2">{{ totalStudents }}</h2>
+          <p class="text-sm mt-3" [class.text-amber-600]="unassignedStudents > 0" [class.text-green-600]="unassignedStudents === 0">
+            {{ assignedStudents }} con paralelo · {{ unassignedStudents }} sin asignar
+          </p>
         </div>
-
         <div class="bg-white rounded-xl shadow-sm border p-6">
-          <p class="text-slate-500 text-sm">Ocupación de Cupos</p>
-          <h2 class="text-4xl font-bold mt-2" [class.text-rose-600]="occupancyRate >= 100"
-            [class.text-blue-700]="occupancyRate < 100">
-            {{ occupancyRate }}<span class="text-xl">%</span>
+          <p class="text-slate-500 text-sm">Tasa de aprobación</p>
+          <h2 class="text-3xl font-bold mt-2" [class.text-emerald-600]="approvalRate >= 70" [class.text-amber-600]="approvalRate < 70 && approvalRate > 0" [class.text-slate-400]="approvalRate === 0">
+            {{ approvalRate }}<span class="text-lg">%</span>
+          </h2>
+          <p class="text-slate-500 text-sm mt-3">{{ approvedCount }} aprobados / {{ failedCount }} reprobados</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <p class="text-slate-500 text-sm">Ocupación de cupos</p>
+          <h2 class="text-3xl font-bold mt-2" [class.text-rose-600]="occupancyRate >= 100" [class.text-blue-700]="occupancyRate < 100">
+            {{ occupancyRate }}<span class="text-lg">%</span>
           </h2>
           <p class="text-slate-500 text-sm mt-3">{{ assignedStudents }} / {{ totalCapacity }} cupos</p>
         </div>
-
-        <div class="bg-white rounded-xl shadow-sm border p-6">
-          <p class="text-slate-500 text-sm">Ingresos del Mes</p>
-          <h2 class="text-4xl font-bold text-emerald-600 mt-2">Bs. {{ incomeMonth | number }}</h2>
-          <p class="text-slate-500 text-sm mt-3">hoy: Bs. {{ incomeToday | number }} · {{ paysToday }} pagos</p>
-        </div>
       </div>
 
-      <!-- GRÁFICOS · FINANZAS -->
+      <!-- KPIs SECUNDARIOS -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Ingresos del mes</p><p class="text-lg font-bold text-emerald-600 mt-1">Bs. {{ incomeMonth | number }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Ingresos hoy</p><p class="text-lg font-bold text-slate-700 mt-1">Bs. {{ incomeToday | number }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Descuentos (año)</p><p class="text-lg font-bold text-amber-600 mt-1">Bs. {{ discountYear | number }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Ticket promedio</p><p class="text-lg font-bold text-blue-700 mt-1">Bs. {{ avgTicket | number }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Pagos (gestión)</p><p class="text-lg font-bold text-slate-700 mt-1">{{ paysYear | number }}</p><p class="text-[11px] text-slate-400">hoy {{ paysToday }} · mes {{ paysMonth }}</p></div>
+        <div class="bg-white rounded-xl border p-4"><p class="text-xs text-slate-500">Notas sin publicar</p><p class="text-lg font-bold mt-1" [class.text-rose-600]="unpublishedCount > 0" [class.text-emerald-600]="unpublishedCount === 0">{{ unpublishedCount | number }}</p><p class="text-[11px] text-slate-400">{{ publishedCount }} publicadas</p></div>
+      </div>
+
+      <!-- INGRESOS POR MES -->
       <div class="bg-white rounded-xl shadow-sm border p-6">
         <div class="flex items-baseline justify-between mb-6">
-          <h3 class="font-semibold">Ingresos por mes</h3>
-          <span class="text-xs text-slate-400">Ene — {{ monthLabels[monthLabels.length - 1] }}</span>
+          <div><h3 class="font-semibold">Ingresos por mes (comparativo)</h3><p class="text-xs text-slate-400 mt-1">Gestión {{ gestion }} vs {{ gestion - 1 }}</p></div>
+          <span class="text-xs text-slate-400">Neto (monto - descuento)</span>
         </div>
         <div class="h-72 w-full" *ngIf="monthLabels.length > 0">
-          <app-chart
-            [series]="incomeSeries"
-            [categories]="monthLabels"
-            chartType="area"
-            [colors]="['#2563eb']"
-            [light]="true"
-          ></app-chart>
+          <app-chart [series]="incomeSeries" [categories]="monthLabels" chartType="area" [colors]="['#2563eb','#94a3b8']" [showLegend]="true" [light]="true"></app-chart>
         </div>
-        <p *ngIf="monthLabels.length === 0" class="text-sm text-slate-400 text-center py-16">
-          Sin ingresos registrados.
-        </p>
+        <p *ngIf="monthLabels.length === 0" class="text-sm text-slate-400 text-center py-16">Sin ingresos registrados.</p>
       </div>
 
-      <!-- GRÁFICOS · ACADÉMICO -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <!-- FINANZAS: CARRERA / MÉTODO -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-baseline justify-between mb-4"><h3 class="font-semibold">Ingresos por carrera</h3><span class="text-xs text-slate-400">Gestión {{ gestion }}</span></div>
+          <div class="h-64" *ngIf="incomeCareerLabels.length > 0">
+            <app-chart [series]="incomeCareerSeries" [categories]="incomeCareerLabels" chartType="bar" [horizontal]="true" [colors]="['#2563eb']" [light]="true"></app-chart>
+          </div>
+          <p *ngIf="incomeCareerLabels.length === 0" class="text-sm text-slate-400 text-center py-12">Sin datos.</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-baseline justify-between mb-4"><h3 class="font-semibold">Método de pago</h3><span class="text-xs text-slate-400">Gestión {{ gestion }}</span></div>
+          <div class="h-64" *ngIf="methodSeries.length > 0">
+            <app-chart [series]="methodSeries" [labels]="methodLabels" chartType="pie" [colors]="['#10b981','#2563eb','#f59e0b','#8b5cf6','#64748b']" [showLegend]="true" [light]="true"></app-chart>
+          </div>
+          <p *ngIf="methodSeries.length === 0" class="text-sm text-slate-400 text-center py-12">Sin datos.</p>
+        </div>
+      </div>
 
+      <!-- MATRÍCULA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border p-6">
-          <div class="flex items-baseline justify-between mb-6">
-            <h3 class="font-semibold">Estadísticas por carrera</h3>
-            <span class="text-xs text-slate-400">Activos vs. inactivos</span>
-          </div>
+          <div class="flex items-baseline justify-between mb-6"><h3 class="font-semibold">Estudiantes por carrera</h3><span class="text-xs text-slate-400">Activos vs. retirados/suspendidos</span></div>
           <div class="h-72 w-full" *ngIf="careerLabels.length > 0">
-            <app-chart
-              [series]="careerSeries"
-              [categories]="careerLabels"
-              chartType="bar"
-              [colors]="['#2563eb', '#dc2626']"
-              formatter="number"
-              [showLegend]="true"
-              [light]="true"
-            ></app-chart>
+            <app-chart [series]="careerSeries" [categories]="careerLabels" chartType="bar" [colors]="['#2563eb','#dc2626']" formatter="number" [showLegend]="true" [light]="true"></app-chart>
           </div>
-          <p *ngIf="careerLabels.length === 0" class="text-sm text-slate-400 text-center py-16">
-            Sin matrículas registradas.
-          </p>
+          <p *ngIf="careerLabels.length === 0" class="text-sm text-slate-400 text-center py-16">Sin matrículas registradas.</p>
+        </div>
+        <div class="xl:col-span-1 bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-baseline justify-between mb-6"><h3 class="font-semibold">Altas y bajas</h3><span class="text-xs text-slate-400">Gestión {{ gestion }}</span></div>
+          <div class="h-72 w-full" *ngIf="enrollmentLabels.length > 0">
+            <app-chart [series]="enrollmentSeries" [categories]="enrollmentLabels" chartType="bar" [colors]="['#059669','#f97316']" formatter="number" [showLegend]="true" [light]="true"></app-chart>
+          </div>
+          <p *ngIf="enrollmentLabels.length === 0" class="text-sm text-slate-400 text-center py-16">Sin movimientos.</p>
+        </div>
+      </div>
+
+      <!-- ACADÉMICO -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-baseline justify-between mb-4"><h3 class="font-semibold">Estado de calificaciones</h3><span class="text-xs text-slate-400">Gestión {{ gestion }}</span></div>
+          <div class="h-64" *ngIf="(approvedCount + failedCount + unpublishedCount) > 0">
+            <app-chart [series]="gradeStatusSeries" [categories]="gradeStatusLabels" chartType="bar" [colors]="['#10b981','#ef4444','#94a3b8']" formatter="number" [light]="true"></app-chart>
+          </div>
+          <p *ngIf="(approvedCount + failedCount + unpublishedCount) === 0" class="text-sm text-slate-400 text-center py-12">Sin calificaciones.</p>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-lg bg-emerald-50 p-2"><p class="font-bold text-emerald-700">{{ approvedCount }}</p><p class="text-emerald-600">Aprob.</p></div>
+            <div class="rounded-lg bg-rose-50 p-2"><p class="font-bold text-rose-700">{{ failedCount }}</p><p class="text-rose-600">Reprob.</p></div>
+            <div class="rounded-lg bg-slate-100 p-2"><p class="font-bold text-slate-700">{{ unpublishedCount }}</p><p class="text-slate-500">Sin publicar</p></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+          <div class="flex items-baseline justify-between mb-4"><h3 class="font-semibold">Promedio por carrera</h3><span class="text-xs text-slate-400">Notas publicadas</span></div>
+          <div class="h-64" *ngIf="avgCareerLabels.length > 0">
+            <app-chart [series]="avgCareerSeries" [categories]="avgCareerLabels" chartType="bar" [horizontal]="true" [colors]="['#0ea5e9']" formatter="number" [light]="true"></app-chart>
+          </div>
+          <p *ngIf="avgCareerLabels.length === 0" class="text-sm text-slate-400 text-center py-12">Sin promedios.</p>
+          <p class="mt-3 text-xs text-slate-500">Recuperación: <span class="font-semibold text-slate-700">{{ recoveryPassed }}/{{ recoveryCount }}</span> aprobaron ({{ recoveryRate }}%).</p>
+        </div>
+      </div>
+
+      <!-- CONTROL DE PUBLICACIÓN POR CARRERA -->
+      <div class="bg-white rounded-xl shadow-sm border p-6">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-semibold text-slate-800">Control de publicación por carrera</h3>
+            <p class="text-xs text-slate-400 mt-1">Gestión {{ gestion }} · materias con notas pendientes de publicar</p>
+          </div>
+          <div class="w-full sm:w-64">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Carrera</label>
+            <select [(ngModel)]="publicationCareerId" (change)="onPublicationCareerChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option [ngValue]="null">Todas las carreras</option>
+              <option *ngFor="let c of careerOptions" [ngValue]="c.id">{{ c.name }}</option>
+            </select>
+          </div>
         </div>
 
-        <div class="xl:col-span-1 bg-white rounded-xl shadow-sm border border-rose-100 p-6">
-          <h3 class="font-semibold mb-6">Materias con mayor reprobación</h3>
-          <div class="space-y-5" *ngIf="subjectFailure.length > 0">
-            <div *ngFor="let s of subjectFailure">
-              <div class="flex justify-between items-center gap-4 mb-1.5">
-                <p class="text-sm font-medium text-slate-700 truncate">{{ s.name }}</p>
-                <p class="text-right flex-shrink-0">
-                  <span class="font-bold text-rose-600">{{ s.failure_rate }}%</span>
-                  <span class="text-xs text-slate-400 ml-2">{{ s.failed_students }}/{{ s.total_students }}</span>
-                </p>
-              </div>
-              <div class="h-1.5 bg-rose-100 rounded-full overflow-hidden">
-                <div class="h-full bg-rose-500" [style.width.%]="s.failure_rate"></div>
-              </div>
-            </div>
-          </div>
-          <p *ngIf="subjectFailure.length === 0" class="text-sm text-slate-400 text-center py-16">
-            Sin calificaciones publicadas.
-          </p>
+        <p *ngIf="publicationLoading" class="text-sm text-slate-400 py-8 text-center">Cargando resumen…</p>
+        <p *ngIf="!publicationLoading && publicationError" class="text-sm text-rose-600 py-8 text-center">No se pudo cargar el resumen de publicación.</p>
+
+        <div *ngIf="!publicationLoading && !publicationError" class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-200">
+                <th class="py-2 pr-4">Carrera</th>
+                <th class="py-2 pr-4 text-center">Materias</th>
+                <th class="py-2 pr-4 text-center">Publicadas</th>
+                <th class="py-2 pr-4 text-center">Faltan</th>
+                <th class="py-2 text-right">Detalle</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr *ngFor="let c of publicationCareers" class="hover:bg-slate-50">
+                <td class="py-3 pr-4 font-medium text-slate-700">{{ c.career }}</td>
+                <td class="py-3 pr-4 text-center text-slate-600">{{ c.total_subjects }}</td>
+                <td class="py-3 pr-4 text-center text-emerald-600 font-semibold">{{ c.published_subjects }}</td>
+                <td class="py-3 pr-4 text-center">
+                  <span class="px-2 py-1 rounded-full text-xs font-semibold" [class.bg-rose-100]="c.missing_subjects > 0" [class.text-rose-700]="c.missing_subjects > 0" [class.bg-emerald-100]="c.missing_subjects === 0" [class.text-emerald-700]="c.missing_subjects === 0">
+                    {{ c.missing_subjects }}
+                  </span>
+                </td>
+                <td class="py-3 text-right">
+                  <button *ngIf="c.missing_subjects > 0" (click)="openPublicationModal(c)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">Ver materias</button>
+                  <span *ngIf="c.missing_subjects === 0" class="text-xs text-slate-400">Al día</span>
+                </td>
+              </tr>
+              <tr *ngIf="publicationCareers.length === 0">
+                <td colspan="5" class="py-8 text-center text-sm text-slate-400">No hay calificaciones registradas para la gestión.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <!-- OCUPACIÓN + ACTIVIDAD -->
       <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
-
         <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border p-6">
-          <h3 class="font-semibold mb-6">Ocupación de paralelos</h3>
+          <div class="flex items-baseline justify-between mb-6"><h3 class="font-semibold">Ocupación de paralelos</h3><span class="text-xs text-slate-400">Mayor ocupación</span></div>
           <div class="space-y-5" *ngIf="busiestParallels.length > 0">
             <div *ngFor="let p of busiestParallels">
               <div class="flex justify-between items-center gap-4 mb-1.5">
@@ -286,37 +328,31 @@
                   <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide truncate">{{ p.career_name }}</p>
                   <div class="flex items-center gap-2 min-w-0">
                     <p class="text-sm font-medium text-slate-700 truncate">{{ p.course_name }}</p>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 flex-shrink-0">
-                      {{ p.paralelo }}
-                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 flex-shrink-0">{{ p.paralelo }}</span>
                     <span class="text-xs text-slate-400 flex-shrink-0">{{ p.turno }}</span>
                   </div>
                 </div>
-                <span class="text-xs font-semibold text-slate-600 flex-shrink-0">
-                  {{ p.students_count }}/{{ p.limit }}
-                </span>
+                <div class="text-right flex-shrink-0">
+                  <span class="text-xs font-semibold" [class.text-rose-600]="p.occupancy >= 100" [class.text-amber-600]="p.occupancy >= 90 && p.occupancy < 100" [class.text-slate-600]="p.occupancy < 90">{{ p.students_count }}/{{ p.limit }}</span>
+                  <p class="text-[10px] text-slate-400">{{ p.occupancy }}%</p>
+                </div>
               </div>
               <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-600" [class.bg-rose-500]="p.occupancy >= 100"
-                  [style.width.%]="p.occupancy"></div>
+                <div class="h-full" [class.bg-rose-500]="p.occupancy >= 100" [class.bg-amber-500]="p.occupancy >= 90 && p.occupancy < 100" [class.bg-blue-600]="p.occupancy < 90" [style.width.%]="p.occupancy > 100 ? 100 : p.occupancy"></div>
               </div>
             </div>
           </div>
-          <p *ngIf="busiestParallels.length === 0" class="text-sm text-slate-400 text-center py-16">
-            Sin paralelos registrados.
-          </p>
+          <p *ngIf="busiestParallels.length === 0" class="text-sm text-slate-400 text-center py-16">Sin paralelos registrados.</p>
         </div>
 
         <div class="xl:col-span-3 bg-white rounded-xl shadow-sm border p-6">
           <div class="flex items-baseline justify-between mb-4">
-            <h3 class="font-semibold">Actividad reciente de pagos</h3>
+            <div><h3 class="font-semibold">Actividad reciente de pagos</h3><p class="text-xs text-slate-400 mt-1">Últimos pagos registrados (neto)</p></div>
             <span class="text-xs text-slate-400">hoy {{ paysToday }} · semana {{ paysWeek }} · mes {{ paysMonth }}</span>
           </div>
           <div class="divide-y divide-slate-100" *ngIf="recentPayActivity.length > 0">
             <div class="flex items-center gap-4 py-3" *ngFor="let a of recentPayActivity">
-              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold flex-shrink-0">
-                {{ initials(a.student) }}
-              </div>
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold flex-shrink-0">{{ initials(a.student) }}</div>
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold text-slate-700 truncate">{{ a.student }}</p>
                 <p class="text-xs text-slate-400 truncate">{{ a.concept }}</p>
@@ -327,12 +363,51 @@
               </div>
             </div>
           </div>
-          <p *ngIf="recentPayActivity.length === 0" class="text-sm text-slate-400 text-center py-16">
-            Aún no hay pagos registrados.
-          </p>
+          <p *ngIf="recentPayActivity.length === 0" class="text-sm text-slate-400 text-center py-16">Aún no hay pagos registrados.</p>
         </div>
       </div>
 
     </div>
   </ng-container>
+
+  <!-- MODAL DETALLE DE PUBLICACIÓN -->
+  <app-base-modal [isOpen]="publicationModalOpen" title="Materias pendientes de publicación"
+    [subtitle]="publicationModalCareer + ' · Gestión ' + gestion" size="xl" zIndex="z-[60]"
+    confirmText="Aceptar" [showCancel]="false" [showConfirm]="true"
+    (confirm)="closePublicationModal()" (cancel)="closePublicationModal()">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-200">
+          <tr>
+            <th class="py-2 pr-4">Materia / Sigla</th>
+            <th class="py-2 pr-4 text-center">{{ publicationModalLevelLabel || 'Año / Semestre' }}</th>
+            <th class="py-2 pr-4">Paralelo</th>
+            <th class="py-2 pr-4">Docente</th>
+            <th class="py-2 pr-4 text-center">Notas</th>
+            <th class="py-2 text-center">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngFor="let r of publicationModalRows">
+            <td class="py-2.5 pr-4">
+              <p class="font-medium text-slate-700">{{ r.subject }}</p>
+              <p class="text-xs text-slate-400" *ngIf="r.sigla">{{ r.sigla }}</p>
+            </td>
+            <td class="py-2.5 pr-4 text-center text-slate-600 whitespace-nowrap">
+
+              <p class="font-semibold text-slate-700">{{ r.level }}</p>
+            </td>
+            <td class="py-2.5 pr-4 text-slate-600">
+              {{ r.parallel }} <span class="text-slate-400" *ngIf="r.turno !== '—'">· {{ r.turno }}</span>
+            </td>
+            <td class="py-2.5 pr-4 text-slate-600">{{ r.docente }}</td>
+            <td class="py-2.5 pr-4 text-center text-slate-500">{{ r.published_qualifications }}/{{ r.total_qualifications }}</td>
+            <td class="py-2.5 text-center">
+              <span class="px-2 py-1 rounded-full text-[11px] font-semibold" [ngClass]="publicationStatusClass(r.status)">{{ publicationStatusLabel(r.status) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </app-base-modal>
 </div>

@@ -12,7 +12,7 @@ import {
 import ApexCharts from 'apexcharts';
 
 export type ChartFormatter = 'currency' | 'number' | 'percent';
-export type ChartType = 'line' | 'bar' | 'area' | 'donut';
+export type ChartType = 'line' | 'bar' | 'area' | 'donut' | 'pie';
 
 @Component({
   selector: 'app-chart',
@@ -67,7 +67,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
   }
 
   private renderChart(): void {
-    const isPie = this.chartType === 'donut';
+    const isPie = this.chartType === 'donut' || this.chartType === 'pie';
     const hasData =
       Array.isArray(this.series) &&
       this.series.length > 0 &&
@@ -78,6 +78,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
               Array.isArray((s as any)?.data) &&
               (s as any).data.length > 0,
           ));
+    const distributed = !isPie && this.chartType === 'bar' && Array.isArray(this.series) && this.series.length === 1 && this.colors.length > 1;
 
     if (!hasData) {
       if (this.chart) {
@@ -94,12 +95,14 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
 
     const options: ApexCharts.ApexOptions = {
       chart: {
-        type: isPie ? 'donut' : this.chartType,
-        height: '100%',
+        type: this.chartType,
+        height: isPie ? 260 : '100%',
         width: '100%',
         toolbar: {
           show: false,
         },
+        redrawOnParentResize: true,
+        redrawOnWindowResize: true,
         animations: {
           enabled: !noAnimation,
           speed: 800,
@@ -116,9 +119,8 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
       },
       series: this.series,
       colors: this.colors,
-      ...(isPie ? { labels: this.labels } : {}),
       legend: {
-        show: this.showLegend || isPie,
+        show: (this.showLegend || isPie) && !distributed,
         position: 'bottom',
         horizontalAlign: 'center',
         fontSize: '11px',
@@ -132,80 +134,14 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
         },
       },
       dataLabels: {
-        enabled: false,
+        enabled: isPie,
+        style: {
+          fontSize: '12px',
+          fontWeight: 600,
+        },
+        dropShadow: { enabled: false },
+        formatter: isPie ? (val: number) => `${val.toFixed(0)}%` : undefined,
       },
-      fill: isPie
-        ? undefined
-        : this.light
-          ? {
-              type: 'solid',
-              opacity: this.chartType === 'area' ? 0.12 : 1,
-            }
-          : {
-              type: 'gradient',
-              gradient: {
-                shadeIntensity: 1,
-                opacityFrom: 0.45,
-                opacityTo: 0.08,
-                stops: [0, 90, 100],
-              },
-            },
-      plotOptions: isPie
-        ? undefined
-        : {
-            bar: {
-              horizontal: this.horizontal,
-              borderRadius: this.horizontal ? 2 : 3,
-              columnWidth: '55%',
-              barHeight: '60%',
-            },
-          },
-      xaxis: isPie
-        ? undefined
-        : {
-            categories: this.categories,
-            axisBorder: {
-              show: false,
-            },
-            axisTicks: {
-              show: false,
-            },
-            labels: {
-              style: {
-                fontSize: '11px',
-                fontWeight: 500,
-              },
-            },
-          },
-      yaxis: isPie
-        ? undefined
-        : {
-            labels: {
-              style: {
-                fontSize: '11px',
-                fontWeight: 500,
-              },
-              formatter: (val: number) => this.formatValue(val),
-            },
-          },
-      grid: isPie
-        ? undefined
-        : {
-            borderColor: '#e2e8f0',
-            strokeDashArray: 4,
-            xaxis: {
-              lines: {
-                show: false,
-              },
-            },
-          },
-      stroke: isPie
-        ? { width: 0 }
-        : {
-            curve: this.chartType === 'area' ? 'smooth' : 'straight',
-            width: this.chartType === 'area' ? 2.5 : 0,
-            lineCap: 'round',
-          },
       tooltip: {
         theme: 'light',
         style: {
@@ -216,6 +152,81 @@ export class ChartComponent implements AfterViewInit, OnDestroy, OnChanges {
           formatter: (val: number) => this.formatValue(val),
         },
       },
+      ...(isPie
+        ? {
+            labels: this.labels,
+            stroke: { width: 2, colors: ['#ffffff'] },
+            plotOptions: {
+              pie: {
+                expandOnClick: false,
+                donut: {
+                  size: this.chartType === 'donut' ? '65%' : '0%',
+                },
+                dataLabels: {
+                  offset: -10,
+                  minAngleToShowLabel: 10,
+                },
+              },
+            },
+          }
+        : {
+            stroke: {
+              curve: this.chartType === 'area' ? 'smooth' : 'straight',
+              width: this.chartType === 'area' ? 2.5 : 0,
+              lineCap: 'round',
+            },
+            fill: this.light
+              ? {
+                  type: 'solid',
+                  opacity: this.chartType === 'area' ? 0.12 : 1,
+                }
+              : {
+                  type: 'gradient',
+                  gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.45,
+                    opacityTo: 0.08,
+                    stops: [0, 90, 100],
+                  },
+                },
+            plotOptions: {
+              bar: {
+                horizontal: this.horizontal,
+                borderRadius: this.horizontal ? 3 : 4,
+                columnWidth: '45%',
+                barHeight: '45%',
+                distributed: distributed,
+              },
+            },
+            xaxis: {
+              categories: this.categories,
+              axisBorder: { show: false },
+              axisTicks: { show: false },
+              labels: {
+                style: {
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  ...(distributed ? { colors: this.colors } : {}),
+                },
+              },
+            },
+            yaxis: {
+              labels: {
+                style: {
+                  fontSize: '11px',
+                  fontWeight: 500,
+                },
+                formatter: (val: number) => this.formatValue(val),
+              },
+            },
+            grid: {
+              borderColor: '#e2e8f0',
+              strokeDashArray: 4,
+              xaxis: {
+                lines: { show: false },
+              },
+            },
+          }),
     };
 
     if (this.chart) {
