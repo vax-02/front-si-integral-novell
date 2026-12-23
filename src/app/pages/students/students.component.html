@@ -551,11 +551,11 @@
             Cambios de paralelo
           </button>
           <button
-            (click)="subjectHistoryModal = true"
+            (click)="subjectHistoryModal = true; infoTab = 'plan'"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition"
           >
             <i class="fas fa-book-open"></i>
-            Historial académico
+            Info. académica
           </button>
           <button
             (click)="exportAcademicHistory()"
@@ -861,113 +861,142 @@
     </div>
   </app-base-modal>
 
-  <!-- MODAL: HISTORIAL ACADEMICO -->
+  <!-- MODAL: INFO ACADEMICA -->
   <app-base-modal
     [isOpen]="subjectHistoryModal"
-    title="Historial académico"
-    subtitle="Materias del estudiante en todos sus estados"
-    size="lg"
+    title="Info. académica"
+    subtitle="Plan de estudios y seguimiento por gestión"
+    size="xl"
     [showFooter]="false"
     (cancel)="subjectHistoryModal = false"
   >
     <div class="p-3">
-      <p class="text-sm text-slate-500 mb-4">
-        Historial académico por carrera del estudiante.
-      </p>
+      <div class="flex border-b border-slate-200 mb-5">
+        <button
+          type="button"
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="infoTab === 'plan' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'"
+          (click)="infoTab = 'plan'"
+        >
+          <i class="fas fa-list-ol mr-1"></i> Plan de estudios
+        </button>
+        <button
+          type="button"
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="infoTab === 'seguimiento' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'"
+          (click)="infoTab = 'seguimiento'"
+        >
+          <i class="fas fa-chart-line mr-1"></i> Seguimiento académico
+        </button>
+      </div>
 
-      <div
-        *ngIf="subjectHistoryGroups.length; else noSubjects"
-        class="space-y-6"
-      >
-        <div *ngFor="let group of subjectHistoryGroups">
-          <h4
-            class="font-bold text-slate-800 uppercase mb-2 flex items-center gap-2"
-          >
-            <i class="fas fa-graduation-cap text-indigo-600"></i>
-            {{ group.career_name }}
-          </h4>
+      <!-- TAB: PLAN DE ESTUDIOS -->
+      <div *ngIf="infoTab === 'plan'">
+        <div *ngIf="planByCareer.length; else noInfo" class="space-y-6">
+          <div *ngFor="let group of planByCareer">
+            <h4 class="font-bold text-slate-800 uppercase mb-3 flex items-center gap-2">
+              <i class="fas fa-graduation-cap text-indigo-600"></i>
+              {{ group.career_name }}
+            </h4>
 
-          <div class="flex flex-wrap gap-2 mb-3">
-            <span
-              class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
-            >
-              Registradas: {{ group.registered }}
-            </span>
-            <span
-              class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"
-            >
-              Aprobadas: {{ group.approved }}
-            </span>
-            <span
-              class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700"
-            >
-              Falta: {{ group.missing }}
-            </span>
-          </div>
-
-          <div
-            *ngIf="group.subjects.length"
-            class="border border-slate-200 rounded-xl overflow-hidden"
-          >
-            <div
-              class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase"
-            >
-              <span>Materia</span>
-              <span class="text-center">Calificación</span>
-              <span class="text-right">Estado</span>
-            </div>
-            <div class="divide-y divide-slate-100">
-              <div
-                *ngFor="let sh of group.subjects"
-                class="grid grid-cols-[1fr_6rem_7rem] gap-3 px-4 py-3 items-center"
-              >
-                <div>
-                  <p class="font-semibold text-slate-800 text-sm uppercase">
-                    {{ sh.sigla }} - {{ sh.name }}
-                  </p>
-                  <p class="text-xs text-slate-400 uppercase">
-                    Nivel {{ sh.level }}
-                  </p>
-                </div>
-                <div
-                  class="text-center text-sm"
-                  [ngClass]="
-                    sh.status === 'Aprobado'
-                      ? 'font-bold text-green-700'
-                      : 'text-slate-300'
-                  "
-                >
-                  {{ sh.status === "Aprobado" ? (sh.final_grade ?? "—") : "—" }}
-                </div>
-                <div class="text-right">
-                  <span
-                    [ngClass]="{
-                      'bg-blue-100 text-blue-700': sh.status === 'Registrado',
-                      'bg-green-100 text-green-700': sh.status === 'Aprobado',
-                      'bg-amber-100 text-amber-700': sh.status === 'Falta',
-                    }"
-                    class="px-3 py-1 rounded-full text-xs font-semibold"
-                  >
-                    {{ sh.status }}
-                  </span>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="grid grid-cols-[5rem_1fr_6rem_7rem] gap-3 px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                <span>Nivel</span>
+                <span>Materia</span>
+                <span class="text-center">Nota</span>
+                <span class="text-right">Estado</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                <div *ngFor="let s of group.subjects" class="grid grid-cols-[5rem_1fr_6rem_7rem] gap-3 px-4 py-3 items-center">
+                  <div class="text-xs font-semibold text-slate-500">
+                    {{ group.career_type === 2 ? 'Sem. ' : 'Año ' }}{{ s.level }}
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-800 text-sm uppercase">{{ s.sigla }} - {{ s.name }}</p>
+                  </div>
+                  <div class="text-center text-sm"
+                    [ngClass]="s.effective_grade !== null && s.effective_grade !== undefined ? (s.effective_grade >= 61 ? 'font-bold text-green-700' : 'font-bold text-red-600') : 'text-slate-300'">
+                    {{ s.effective_grade !== null && s.effective_grade !== undefined ? s.effective_grade : '—' }}
+                  </div>
+                  <div class="text-right">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700': s.status === 'Aprobado',
+                        'bg-blue-100 text-blue-700': s.status === 'Registrado',
+                        'bg-red-100 text-red-600': s.status === 'Reprobado',
+                        'bg-amber-100 text-amber-700': s.status === 'Falta'
+                      }">
+                      {{ s.status }}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
+            <p *ngIf="!group.subjects?.length" class="text-xs text-slate-400 italic mt-2">Sin materias en esta carrera.</p>
           </div>
-
-          <p
-            *ngIf="!group.subjects.length"
-            class="text-xs text-slate-400 italic"
-          >
-            Sin materias registradas en esta carrera.
-          </p>
         </div>
       </div>
 
-      <ng-template #noSubjects>
-        <p class="text-sm text-slate-400 text-center py-4">
-          El estudiante no está inscrito en ninguna carrera.
-        </p>
+      <!-- TAB: SEGUIMIENTO ACADEMICO -->
+      <div *ngIf="infoTab === 'seguimiento'">
+        <div *ngIf="trackingByCareer.length; else noInfo" class="space-y-6">
+          <div *ngFor="let group of trackingByCareer">
+            <h4 class="font-bold text-slate-800 uppercase mb-3 flex items-center gap-2">
+              <i class="fas fa-graduation-cap text-indigo-600"></i>
+              {{ group.career_name }}
+            </h4>
+
+            <div *ngIf="group.gestiones?.length; else noTracking" class="space-y-4">
+              <div *ngFor="let g of group.gestiones" class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-semibold text-slate-700 text-sm">
+                    <i class="fas fa-calendar-alt text-slate-400 mr-1"></i> Gestión {{ g.gestion }}
+                  </span>
+                  <div class="flex gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-green-100 text-green-700">Aprobadas: {{ g.approved }}</span>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-100 text-red-600">Reprobadas: {{ g.failed }}</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-[5rem_1fr_5rem_5rem_8rem] gap-2 px-4 py-2 bg-white border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase">
+                  <span>Nivel</span>
+                  <span>Materia</span>
+                  <span class="text-center">Nota</span>
+                  <span class="text-center">Recup.</span>
+                  <span class="text-right">Resultado</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                  <div *ngFor="let s of g.subjects" class="grid grid-cols-[5rem_1fr_5rem_5rem_8rem] gap-2 px-4 py-2.5 items-center text-sm">
+                    <div class="text-xs text-slate-500">{{ group.career_type === 2 ? 'Sem. ' : 'Año ' }}{{ s.level }}</div>
+                    <div class="font-medium text-slate-800 uppercase text-xs">{{ s.sigla }} - {{ s.name }}</div>
+                    <div class="text-center" [ngClass]="s.effective_grade !== null ? (s.effective_grade >= 61 ? 'text-green-700 font-semibold' : 'text-red-600 font-semibold') : 'text-slate-300'">
+                      {{ s.final_grade !== null ? s.final_grade : '—' }}
+                    </div>
+                    <div class="text-center text-slate-600">{{ s.recovery_grade !== null ? s.recovery_grade : '—' }}</div>
+                    <div class="text-right">
+                      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                        [ngClass]="{
+                          'bg-green-100 text-green-700': s.observation === 'Aprobado' || s.observation === 'Aprobado (recuperación)',
+                          'bg-red-100 text-red-600': s.observation === 'Reprobado',
+                          'bg-slate-100 text-slate-600': s.observation === 'Sin nota'
+                        }">
+                        {{ s.observation }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noTracking>
+              <p class="text-xs text-slate-400 italic">Sin calificaciones publicadas por gestión para esta carrera.</p>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noInfo>
+        <p class="text-sm text-slate-400 text-center py-4">El estudiante no está inscrito en ninguna carrera.</p>
       </ng-template>
     </div>
   </app-base-modal>
@@ -1080,6 +1109,20 @@
           (click)="optionTab = 'change-parallel'"
         >
           <i class="fas fa-exchange-alt mr-1"></i> Cambiar Paralelo
+        </button>
+        <button
+          class="px-4 py-2 text-sm font-medium transition"
+          [ngClass]="
+            optionTab === 'assign-parallel'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : !canAssignParallel
+                ? 'text-slate-300 cursor-not-allowed'
+                : 'text-slate-500 hover:text-slate-700'
+          "
+          [disabled]="!canAssignParallel"
+          (click)="canAssignParallel && (optionTab = 'assign-parallel')"
+        >
+          <i class="fas fa-thumbtack mr-1"></i> Asignar Paralelo
         </button>
         <button
           class="px-4 py-2 text-sm font-medium transition"
@@ -1293,7 +1336,80 @@
         </div>
       </div>
 
-      <!-- TAB 3: BAJA / READMISI&Oacute;N -->
+      <!-- TAB 3: ASIGNAR PARALELO (sin paralelo activo) -->
+      <div *ngIf="optionTab === 'assign-parallel'" class="space-y-4">
+        <p class="text-sm text-slate-500 mb-2">
+          Asigna un paralelo al estudiante cuando no tiene paralelo activo pero
+          tiene materias registradas pendientes.
+        </p>
+
+        <div *ngIf="careersNeedingParallel.length === 0" class="text-center py-6 text-slate-400">
+          No hay carreras sin paralelo con materias registradas.
+        </div>
+
+        <div *ngIf="careersNeedingParallel.length > 0" class="grid md:grid-cols-3 gap-4 items-end justify-items-center">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Carrera</label>
+            <select
+              class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
+              [(ngModel)]="assignParallelCareerId"
+              (change)="onAssignParallelCareerChange()"
+            >
+              <option [ngValue]="null">Seleccionar Carrera</option>
+              <option
+                *ngFor="let sc of careersNeedingParallel"
+                [ngValue]="sc.career?.id || sc.career_id"
+                class="uppercase"
+              >
+                {{ sc.career?.name || ('Carrera #' + (sc.career_id || sc.career?.id)) }}
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Paralelo</label>
+            <select
+              class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 transition"
+              [(ngModel)]="assignParallelId"
+              [disabled]="!assignParallelCareerId"
+            >
+              <option [ngValue]="null">Seleccionar turno y paralelo</option>
+              <option *ngFor="let parallel of assignParallels" [ngValue]="parallel.id">
+                Cupo: {{ parallel.available }} - {{ parallel.turno }} - {{ parallel.paralelo }}
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <button
+              class="bg-blue-500 hover:bg-blue:600 px-4 py-2 text-sm rounded-lg text-white"
+              (click)="saveAssignParallel()"
+              [disabled]="saving || !assignParallelCareerId || !assignParallelId"
+            >
+              <i class="fas fa-thumbtack"></i> Asignar Paralelo
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="assignParallelCareerId" class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <p class="text-xs font-medium text-amber-700 uppercase tracking-wide mb-1">
+            Materias registradas sin paralelo (nivel detectado: {{ assignParallelLevel || '-' }})
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              *ngFor="let s of getRegisteredSubjectsForCareer(assignParallelCareerId)"
+              class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-xs text-slate-700"
+            >
+              {{ s.sigla || s.name }} <span class="text-slate-400">(Nv. {{ s.level }})</span>
+            </span>
+            <span *ngIf="getRegisteredSubjectsForCareer(assignParallelCareerId).length === 0" class="text-xs text-slate-400">
+              Sin materias registradas.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: BAJA / READMISI&Oacute;N -->
       <div *ngIf="optionTab === 'withdraw'" class="space-y-4">
         <p class="text-sm text-slate-500 mb-2">
           Carreras del estudiante
@@ -1334,13 +1450,6 @@
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap justify-end">
-            <button
-              *ngIf="sc.status !== 'Egresado'"
-              class="px-3 py-1.5 text-xs font-medium bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition"
-              (click)="openManageSubjects(sc)"
-            >
-              <i class="fas fa-book-open mr-1"></i> Materias / Repetir
-            </button>
             <button
               *ngIf="sc.status !== 'Inactivo' && sc.status !== 'Egresado'"
               class="px-3 py-1.5 text-xs font-medium bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
@@ -1474,30 +1583,26 @@
                 </td>
                 <td class="px-3 py-2 text-slate-600">{{ it.current_status }}</td>
                 <td class="px-3 py-2">
-                  <ng-container *ngIf="it.resulting_status === 'Reprobado'; else selectableAction">
-                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-semibold bg-slate-200 text-slate-700">
-                      Se conserva (reprobado)
-                    </span>
-                  </ng-container>
-                  <ng-template #selectableAction>
-                    <select
-                      [ngModel]="reinstateSubjectSelection[it.subject_id] || 'no-asignar'"
-                      (ngModelChange)="onReinstateSelectionChange(it, $event)"
-                      class="w-full min-w-[140px] px-2 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      [ngClass]="{
-                        'border-green-400 bg-green-50': reinstateSubjectSelection[it.subject_id] === 'assign',
-                        'border-slate-300': reinstateSubjectSelection[it.subject_id] !== 'assign'
-                      }"
-                    >
-                      <option value="no-asignar">No asignar</option>
-                      <option value="assign" [disabled]="!canAssignReinstateSubject(it)">
-                        Asignar{{ reinstateAssignDisabledReason(it) }}
-                      </option>
-                    </select>
-                    <div *ngIf="!it.prerequisite_met" class="text-[11px] text-red-500 mt-1">
-                      No cumple prerrequisito
-                    </div>
-                  </ng-template>
+                  <select
+                    [ngModel]="reinstateSubjectSelection[it.subject_id] || 'no-asignar'"
+                    (ngModelChange)="onReinstateSelectionChange(it, $event)"
+                    class="w-full min-w-[140px] px-2 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    [ngClass]="{
+                      'border-green-400 bg-green-50': reinstateSubjectSelection[it.subject_id] === 'assign',
+                      'border-slate-300': reinstateSubjectSelection[it.subject_id] !== 'assign'
+                    }"
+                  >
+                    <option value="no-asignar">No asignar</option>
+                    <option value="assign" [disabled]="!canAssignReinstateSubject(it)">
+                      Asignar{{ reinstateAssignDisabledReason(it) }}
+                    </option>
+                  </select>
+                  <div *ngIf="it.current_status === 'Reprobado'" class="text-[11px] text-amber-600 mt-1">
+                    Reprobada: se conservará historial y se creará nueva inscripción si la asignas.
+                  </div>
+                  <div *ngIf="!it.prerequisite_met" class="text-[11px] text-red-500 mt-1">
+                    No cumple prerrequisito
+                  </div>
                 </td>
               </tr>
               <tr *ngIf="!(reinstatePreview?.assignments?.items || []).length">
@@ -1532,23 +1637,29 @@
           </p>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button
-            type="button"
-            (click)="closeReinstateModal()"
-            class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            (click)="reinstate()"
-            [disabled]="saving || reinstateLoading"
-            class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 text-sm font-medium"
-          >
-            <i *ngIf="saving" class="fas fa-spinner fa-spin mr-2"></i>
-            Confirmar readmisión
-          </button>
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <p class="text-xs text-amber-600" *ngIf="reinstateAssignedCount < 1">
+            Debe asignar al menos 1 materia.
+          </p>
+          <span *ngIf="reinstateAssignedCount >= 1"></span>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              (click)="closeReinstateModal()"
+              class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              (click)="reinstate()"
+              [disabled]="saving || reinstateLoading || reinstateAssignedCount < 1"
+              class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 text-sm font-medium"
+            >
+              <i *ngIf="saving" class="fas fa-spinner fa-spin mr-2"></i>
+              Confirmar readmisión
+            </button>
+          </div>
         </div>
       </div>
 

@@ -79,6 +79,9 @@ export class StudentsComponent {
   parallelHistory: any[] = [];
   subjectHistory: any[] = [];
   subjectHistoryGroups: any[] = [];
+  planByCareer: any[] = [];
+  trackingByCareer: any[] = [];
+  infoTab: 'plan' | 'seguimiento' = 'plan';
   workshopEnrollments: any[] = [];
 
   // Propiedades del formulario de inscripción/edición
@@ -116,14 +119,21 @@ export class StudentsComponent {
   newCareerIngresoType: 'nuevo' | 'convalidacion' = 'nuevo';
   newCareerConvalidationType: 'BTH' | 'Tecnico_Medio' | '' = '';
 
-  // Propiedades para el modal de opciones (3 tabs)
-  optionTab: string = 'add-career'; // 'add-career' | 'change-parallel' | 'withdraw'
+  // Propiedades para el modal de opciones (4 tabs)
+  optionTab: string = 'add-career'; // 'add-career' | 'change-parallel' | 'assign-parallel' | 'withdraw'
   // Para cambio de paralelo
   changeParallelCareerId: number | null = null;
   changeParallels: any[] = [];
   changeParallelId: number | null = null;
   changeParallelCurrent: any = null;
   studentCareers: any[] = [];
+  optionSubjectHistory: any[] = [];
+
+  // Para asignar paralelo (cuando no tiene paralelo y faltan materias)
+  assignParallelCareerId: number | null = null;
+  assignParallels: any[] = [];
+  assignParallelId: number | null = null;
+  assignParallelLevel: number | null = null;
 
   // Conceptos de pago cargados desde el backend (solo informativo)
   conceptosCarrera: any[] = [];
@@ -431,6 +441,9 @@ export class StudentsComponent {
     this.selectedStudent = student;
     this.parallelHistory = [];
     this.subjectHistory = [];
+    this.planByCareer = [];
+    this.trackingByCareer = [];
+    this.infoTab = 'plan';
     this.workshopEnrollments = [];
     this.viewModalStudent = true;
     this.studentService.getStudent(student.id).subscribe({
@@ -447,6 +460,8 @@ export class StudentsComponent {
           })),
         }));
         this.subjectHistory = res.subject_history || [];
+        this.planByCareer = res.plan_by_career || [];
+        this.trackingByCareer = res.tracking_by_career || [];
 
         const careers = res.student?.student_careers || [];
         this.subjectHistoryGroups = careers.map((sc: any) => {
@@ -560,10 +575,16 @@ export class StudentsComponent {
     this.changeParallels = [];
     this.changeParallelId = null;
     this.changeParallelCurrent = null;
+    this.assignParallelCareerId = null;
+    this.assignParallels = [];
+    this.assignParallelId = null;
+    this.assignParallelLevel = null;
+    this.optionSubjectHistory = [];
 
     // Cargar las carreras del estudiante para el modal
     this.studentService.getStudent(student.id).subscribe(res => {
       this.studentCareers = res.student.student_careers || [];
+      this.optionSubjectHistory = res.subject_history || [];
     });
   }
 
@@ -722,6 +743,97 @@ export class StudentsComponent {
           return
         }
         this.toast.error('Error al cambiar paralelo');
+      }
+    });
+  }
+
+  // ============ Pestaña: Asignar Paralelo (sin paralelo activo, con materias pendientes) ============
+  get careersNeedingParallel(): any[] {
+    return (this.studentCareers || []).filter((sc: any) => {
+      const careerId = sc.career?.id || sc.career_id;
+      if (sc.current_parallel) return false;
+      return (this.optionSubjectHistory || []).some(
+        (s: any) => s.career_id === careerId && s.status === 'Registrado'
+      );
+    });
+  }
+
+  get canAssignParallel(): boolean {
+    return this.careersNeedingParallel.length > 0;
+  }
+
+  getRegisteredSubjectsForCareer(careerId: number): any[] {
+    return (this.optionSubjectHistory || []).filter(
+      (s: any) => s.career_id === careerId && s.status === 'Registrado'
+    );
+  }
+
+  onAssignParallelCareerChange() {
+    this.assignParallels = [];
+    this.assignParallelId = null;
+    this.assignParallelLevel = null;
+    if (!this.assignParallelCareerId) return;
+
+    const registered = this.getRegisteredSubjectsForCareer(this.assignParallelCareerId);
+    const levels = registered.map((s: any) => Number(s.level)).filter((n: number) => !isNaN(n) && n > 0);
+    // Nivel objetivo: el nivel más frecuente entre materias registradas (fallback: mínimo)
+    let level = 1;
+    if (levels.length > 0) {
+      const freq: Record<number, number> = {};
+      levels.forEach((l: number) => { freq[l] = (freq[l] || 0) + 1; });
+      level = Number(Object.keys(freq).sort((a, b) => freq[Number(b)] - freq[Number(a)] || Number(a) - Number(b))[0]);
+    }
+    this.assignParallelLevel = level;
+
+    this.parallelService.getParallelsForCareerAtLevel(this.assignParallelCareerId, level).subscribe({
+      next: (response) => {
+        this.assignParallels = response.parallels || [];
+      },
+      error: () => {
+        this.toast.error('Error al cargar paralelos');
+      }
+    });
+  }
+
+  saveAssignParallel() {
+    if (!this.assignParallelCareerId) {
+      this.toast.error('Seleccione una carrera');
+      return;
+    }
+    if (!this.assignParallelId) {
+      this.toast.error('Seleccione un paralelo');
+      return;
+    }
+    if (this.saving) return;
+    this.saving = true;
+
+    this.studentService.updateStudentParallel(this.selectedStudent!.id, {
+      career_id: this.assignParallelCareerId,
+      parallel_id: this.assignParallelId
+    }).subscribe({
+      next: () => {
+        this.saving = false;
+        this.toast.success('Paralelo asignado correctamente');
+        this.loadStudents();
+        // refrescar estado del modal
+        if (this.selectedStudent) {
+          this.studentService.getStudent(this.selectedStudent.id).subscribe(res => {
+            this.studentCareers = res.student.student_careers || [];
+            this.optionSubjectHistory = res.subject_history || [];
+            this.assignParallelCareerId = null;
+            this.assignParallels = [];
+            this.assignParallelId = null;
+            this.assignParallelLevel = null;
+          });
+        }
+      },
+      error: (err: any) => {
+        this.saving = false;
+        if (err.status == 409) {
+          this.toast.info('Ya se encuentra en el paralelo');
+          return;
+        }
+        this.toast.error(err?.error?.error || err?.error?.message || 'Error al asignar paralelo');
       }
     });
   }
@@ -893,7 +1005,10 @@ export class StudentsComponent {
         // Auto-asignar TODAS las materias del nivel correspondiente que se puedan (cumplen prerrequisito)
         let assigned = 0;
         for (const it of levelItems) {
-          if (it?.prerequisite_met && it?.resulting_status !== 'Reprobado' && it?.action !== 'kept') {
+          const shouldAuto = it?.default_action
+            ? it.default_action === 'assign'
+            : (it?.prerequisite_met && it?.resulting_status !== 'Reprobado' && it?.action !== 'kept');
+          if (shouldAuto) {
             this.reinstateSubjectSelection[it.subject_id] = 'assign';
             assigned++;
           }
@@ -1008,6 +1123,10 @@ export class StudentsComponent {
     if (this.careerToReinstate === null || !this.selectedStudent) return;
     if (!this.reinstateSelectedParallelId) {
       this.toast.error('Seleccione un paralelo para la readmisión');
+      return;
+    }
+    if (this.reinstateAssignedCount < 1) {
+      this.toast.error('Debe asignar al menos 1 materia para la readmisión');
       return;
     }
 
