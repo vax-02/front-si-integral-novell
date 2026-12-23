@@ -18,6 +18,7 @@ export const API_BASE_URL = resolveApiBaseUrl();
 
 export const API_ENDPOINTS = {
   dashboard: `${API_BASE_URL}/dashboard`,
+  dashboardPublicationSummary: `${API_BASE_URL}/dashboard/publication-summary`,
   auth: {
     login: `${API_BASE_URL}/login`,
   },
@@ -85,6 +86,7 @@ export const API_ENDPOINTS = {
     store: `${API_BASE_URL}/student-careers`,
     withdraw: (studentId: number, careerId: number) => `${API_BASE_URL}/students/${studentId}/withdraw/${careerId}`,
     reinstate: (studentId: number, careerId: number) => `${API_BASE_URL}/students/${studentId}/reinstate/${careerId}`,
+    previewReinstate: (studentId: number, careerId: number) => `${API_BASE_URL}/students/${studentId}/preview-reinstate/${careerId}`,
     getByStudent: (studentId: number) => `${API_BASE_URL}/students/${studentId}/careers`,
     getActiveByCareer: (careerId: number, gestion: number) => `${API_BASE_URL}/careers/${careerId}/active-students/${gestion}`,
   },

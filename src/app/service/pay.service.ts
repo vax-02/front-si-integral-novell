@@ -26,9 +26,23 @@ export class PayService {
     });
   }
 
-  getDashboardData(): Observable<any> {
+  getDashboardData(params: { gestion?: number; career_id?: number | null } = {}): Observable<any> {
+    const clean: any = {};
+    if (params.gestion) clean.gestion = params.gestion;
+    if (params.career_id) clean.career_id = params.career_id;
     return this.http.get(this.apiUrl.dashboard, {
       headers: this.getHeaders(),
+      params: clean,
+    });
+  }
+
+  getPublicationSummary(params: { gestion?: number; career_id?: number | null } = {}): Observable<any> {
+    const clean: any = {};
+    if (params.gestion) clean.gestion = params.gestion;
+    if (params.career_id) clean.career_id = params.career_id;
+    return this.http.get(this.apiUrl.dashboardPublicationSummary, {
+      headers: this.getHeaders(),
+      params: clean,
     });
   }
 

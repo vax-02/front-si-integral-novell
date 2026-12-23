@@ -77,8 +77,14 @@ export class StudentService {
     });
   }
 
-  reinstateCareer(studentId: number, careerId: number): Observable<any> {
-    return this.http.post<any>(this.apiUrl.studentCareers.reinstate(studentId, careerId), {}, {
+  previewReinstateCareer(studentId: number, careerId: number, maxSubjects: number = 6): Observable<any> {
+    return this.http.post<any>(this.apiUrl.studentCareers.previewReinstate(studentId, careerId), { max_subjects: maxSubjects }, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  reinstateCareer(studentId: number, careerId: number, payload: { max_subjects?: number; selections?: Record<number, string> } = {}): Observable<any> {
+    return this.http.post<any>(this.apiUrl.studentCareers.reinstate(studentId, careerId), payload, {
       headers: this.getHeaders(),
     });
   }

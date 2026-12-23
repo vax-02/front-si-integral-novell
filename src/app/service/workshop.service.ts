@@ -15,8 +15,8 @@ export class WorkshopService {
     private auth: AuthService,
   ) {}
 
-  getWorkshops(): Observable<any> {
-    return this.http.get(this.apiUrl.workshops.index, { headers: this.getHeaders() });
+  getWorkshops(page = 1, perPage = 10): Observable<any> {
+    return this.http.get(`${this.apiUrl.workshops.index}?page=${page}&per_page=${perPage}`, { headers: this.getHeaders() });
   }
 
   getWorkshopsSimple(): Observable<any> {

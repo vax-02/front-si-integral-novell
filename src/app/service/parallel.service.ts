@@ -62,14 +62,19 @@ export class ParallelService {
     });
   }
 
-  previewParallelAdvance(id: number, maxSubjects: number = 6): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl.parallels.previewAdvance(id)}`, { max_subjects: maxSubjects }, {
+  previewParallelAdvance(id: number, maxSubjects?: number | null): Observable<any> {
+    const payload: any = {};
+    if (maxSubjects !== null && maxSubjects !== undefined) payload.max_subjects = maxSubjects;
+    return this.http.post<any>(`${this.apiUrl.parallels.previewAdvance(id)}`, payload, {
       headers: this.getHeaders(),
     });
   }
 
-  advanceParallelLevel(id: number, destParallelId: number, maxSubjects: number = 6): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl.parallels.advanceLevel(id)}`, { parallel_id: destParallelId, max_subjects: maxSubjects }, {
+  advanceParallelLevel(id: number, destParallelId: number | null, maxSubjects: number = 6, selections: any = null): Observable<any> {
+    const payload: any = { max_subjects: maxSubjects };
+    if (destParallelId !== null && destParallelId !== undefined) payload.parallel_id = destParallelId;
+    if (selections) payload.selections = selections;
+    return this.http.post<any>(`${this.apiUrl.parallels.advanceLevel(id)}`, payload, {
       headers: this.getHeaders(),
     });
   }
