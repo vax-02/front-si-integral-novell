@@ -212,6 +212,7 @@ export class DocentesComponent implements OnInit {
   get toggleStatusMessage(): string {
     return this.docenteToToggle?.user?.status
       ? '¿Bloquear acceso a este docente?'
+      +'\n'+'Se le quitaran las materias asignadas'
       : '¿Activar acceso a este docente?';
   }
 
