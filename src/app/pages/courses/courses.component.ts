@@ -87,6 +87,10 @@ export class CoursesComponent implements OnInit {
   parallelMaterials: any[] = [];
   loadingMaterials = false;
   materialsParallel: any = null;
+  materialSubjectFilter: number | null = null;
+  deletingMaterialId: number | null = null;
+  confirmDeleteMaterialOpen = false;
+  materialToDelete: any = null;
 
   // Students by parallel
   modalStudents: boolean = false;
@@ -397,6 +401,7 @@ export class CoursesComponent implements OnInit {
   openMaterials(parallel: any) {
     this.materialsParallel = parallel;
     this.parallelMaterials = [];
+    this.materialSubjectFilter = null;
     this.modalMaterials = true;
     this.loadingMaterials = true;
 
@@ -419,12 +424,80 @@ export class CoursesComponent implements OnInit {
     this.modalMaterials = false;
     this.materialsParallel = null;
     this.parallelMaterials = [];
+    this.materialSubjectFilter = null;
+    this.deletingMaterialId = null;
+    this.confirmDeleteMaterialOpen = false;
+    this.materialToDelete = null;
+  }
+
+  get materialSubjects(): any[] {
+    const map = new Map<number, any>();
+    for (const m of this.parallelMaterials) {
+      if (m?.subject?.id && !map.has(m.subject.id)) {
+        map.set(m.subject.id, m.subject);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => (a.sigla || '').localeCompare(b.sigla || ''));
+  }
+
+  get filteredParallelMaterials(): any[] {
+    if (!this.materialSubjectFilter) return this.parallelMaterials;
+    return this.parallelMaterials.filter((m) => Number(m?.subject?.id) === Number(this.materialSubjectFilter));
+  }
+
+  confirmDeleteParallelMaterial(material: any) {
+    if (!this.isAdmin || !material?.id) return;
+    this.materialToDelete = material;
+    this.confirmDeleteMaterialOpen = true;
+  }
+
+  cancelDeleteParallelMaterial() {
+    this.confirmDeleteMaterialOpen = false;
+    this.materialToDelete = null;
+  }
+
+  deleteParallelMaterial() {
+    const material = this.materialToDelete;
+    if (!this.isAdmin || !material?.id) return;
+
+    this.deletingMaterialId = material.id;
+    this.subjectService.deleteMaterial(material.id).subscribe({
+      next: () => {
+        this.deletingMaterialId = null;
+        this.parallelMaterials = this.parallelMaterials.filter((m) => m.id !== material.id);
+        this.confirmDeleteMaterialOpen = false;
+        this.materialToDelete = null;
+        this.toast.success('Material eliminado correctamente');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.deletingMaterialId = null;
+        const msg = err?.error?.error || err?.error?.message || err?.message || 'Error al eliminar el material';
+        this.toast.error(msg);
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   // ── Ver estudiantes de un paralelo ──
+  parallelStudentsSubjects: any[] = [];
+
+  get hasParallelAdvanceBlockers(): boolean {
+    return (this.parallelStudents || []).some((st: any) =>
+      (st?.missing_grade_count || 0) > 0 || (st?.missing_publish_count || 0) > 0 || !!st?.has_pending_publish
+    );
+  }
+
+  isFailingGrade(value: any): boolean {
+    if (value === null || value === undefined || value === '') return false;
+    const n = Number(value);
+    return Number.isFinite(n) && n < 61;
+  }
+
   openStudents(parallel: any) {
     this.studentsParallel = parallel;
     this.parallelStudents = [];
+    this.parallelStudentsSubjects = [];
     this.modalStudents = true;
     this.loadingStudents = true;
 
@@ -432,11 +505,13 @@ export class CoursesComponent implements OnInit {
       next: (resp) => {
         this.loadingStudents = false;
         this.parallelStudents = resp.students || [];
+        this.parallelStudentsSubjects = resp.subjects || [];
         this.cdr.markForCheck();
       },
       error: () => {
         this.loadingStudents = false;
         this.parallelStudents = [];
+        this.parallelStudentsSubjects = [];
         this.toast.error('Error al cargar los estudiantes del paralelo');
         this.cdr.markForCheck();
       },
@@ -447,6 +522,7 @@ export class CoursesComponent implements OnInit {
     this.modalStudents = false;
     this.studentsParallel = null;
     this.parallelStudents = [];
+    this.parallelStudentsSubjects = [];
   }
 
   // ── Avanzar de nivel desde un paralelo ──
@@ -606,6 +682,8 @@ export class CoursesComponent implements OnInit {
   }
 
   // ── Avanzar de nivel a todo el paralelo ──
+  parallelAdvanceMaxSubjectsTouched = false;
+
   openParallelAdvance() {
     if (!this.studentsParallel) return;
     this.parallelAdvancePreview = null;
@@ -613,6 +691,8 @@ export class CoursesComponent implements OnInit {
     this.parallelAdvanceParallelId = null;
     this.parallelAdvanceResult = null;
     this.parallelAdvanceResultModal = false;
+    this.parallelAdvanceMaxSubjects = 6;
+    this.parallelAdvanceMaxSubjectsTouched = false;
     this.modalParallelAdvance = true;
     this.loadParallelAdvancePreview();
   }
@@ -623,22 +703,66 @@ export class CoursesComponent implements OnInit {
     this.parallelAdvanceParallels = [];
     this.parallelAdvanceParallelId = null;
     this.parallelAdvanceMaxSubjects = 6;
+    this.parallelAdvanceMaxSubjectsTouched = false;
     this.parallelAdvanceResult = null;
     this.parallelAdvanceResultModal = false;
   }
 
   onMaxSubjectsChange() {
+    this.parallelAdvanceMaxSubjectsTouched = true;
     this.loadParallelAdvancePreview();
+  }
+
+  onParallelAdvanceMaxSubjectsCommit() {
+    // Si el usuario abrió el detalle de asignación, refrescamos el conteo (el límite aplica a la selección).
+    if (this.assignmentDetailStudent) {
+      this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+      this.cdr.markForCheck();
+    }
   }
 
   loadParallelAdvancePreview() {
     if (!this.studentsParallel) return;
     this.parallelAdvanceLoading = true;
-    this.parallelService.previewParallelAdvance(this.studentsParallel.id, this.parallelAdvanceMaxSubjects).subscribe({
+    const prevSelections = new Map<number, any>();
+    for (const st of (this.parallelAdvancePreview?.students || [])) {
+      if (st?.id && st?.__assignmentSelections) prevSelections.set(Number(st.id), { ...st.__assignmentSelections });
+    }
+
+    const maxSubjectsToSend = this.parallelAdvanceMaxSubjectsTouched ? this.parallelAdvanceMaxSubjects : null;
+    this.parallelService.previewParallelAdvance(this.studentsParallel.id, maxSubjectsToSend).subscribe({
       next: (res) => {
         this.parallelAdvanceLoading = false;
         this.parallelAdvancePreview = res;
         this.parallelAdvanceParallels = res.available_parallels || [];
+
+        // Preservar selecciones manuales por estudiante al recargar preview
+        for (const st of (this.parallelAdvancePreview?.students || [])) {
+          const prev = prevSelections.get(Number(st.id));
+          if (prev) st.__assignmentSelections = prev;
+        }
+
+        // Por defecto: número de materias del nivel siguiente (nivel al que avanzan)
+        if (!this.parallelAdvanceMaxSubjectsTouched) {
+          const nextLevelCount = Number(res?.next_level_subject_count || res?.max_subjects || 0);
+          if (nextLevelCount > 0) {
+            this.parallelAdvanceMaxSubjects = nextLevelCount;
+          }
+        }
+
+        // Si el modal de detalle está abierto, re-vincular al estudiante actualizado (evita datos stale/pesados).
+        if (this.modalAssignmentDetail && this.assignmentDetailStudent?.id) {
+          const updated = (this.parallelAdvancePreview?.students || []).find((x: any) => Number(x.id) === Number(this.assignmentDetailStudent.id));
+          if (updated) {
+            this.assignmentDetailStudent = updated;
+            this.initAssignmentDetailSelections(updated);
+            this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+            this.assignmentDetailGroups = this.buildAssignmentDetailGroups(updated);
+          } else {
+            this.closeAssignmentDetail();
+          }
+        }
+
         this.cdr.markForCheck();
       },
       error: (err) => {
@@ -657,17 +781,25 @@ export class CoursesComponent implements OnInit {
 
   get parallelAdvanceConfirmMessage(): string {
     if (!this.parallelAdvancePreview) {
-      return '¿Confirma el avance de nivel de todos los estudiantes del paralelo?';
+      return '¿Confirma la acción para los estudiantes del paralelo?';
     }
     const s = this.parallelAdvancePreview.summary || {};
     const blocked = s.blocked ?? 0;
+    if (this.parallelAdvancePreview.is_last_level) {
+      const graduatable = s.graduatable ?? 0;
+      const stay = Math.max(0, (s.last_level ?? 0) - graduatable);
+      let msg = `Último nivel: todos saldrán del paralelo. ${graduatable} estudiante(s) apto(s) serán egresados.`;
+      if (stay > 0) msg += ` ${stay} con materias pendientes/reprobadas se registrarán de nuevo en el mismo paralelo.`;
+      if (graduatable === 0 && stay === 0) msg = 'No hay estudiantes aptos para egresar (faltan calificaciones o hay materias reprobadas).';
+      msg += ' Esta acción no se puede deshacer.';
+      return msg;
+    }
     const advanceable = s.advanceable ?? 0;
     const skipped = (s.last_level ?? 0) + (s.no_active_parallel ?? 0);
     const total = (advanceable ?? 0) + blocked + skipped;
     let msg = `Se avanzarán ${advanceable} estudiante(s) del nivel ${this.ordinalLabel(this.parallelAdvancePreview.current_level)} al ${this.ordinalLabel(this.parallelAdvancePreview.new_level)}.`;
     if (skipped > 0) msg += ` ${skipped} se omiten (último nivel o sin paralelo).`;
     if (blocked > 0) msg += ` ${blocked} quedarán bloqueados (sin calificación completa).`;
-    // NUEVO: Alerta cuando nadie puede avanzar por falta de calificaciones
     if (advanceable === 0 && blocked > 0 && total === blocked) {
       msg = '⚠️ No hay calificaciones registradas (todas las notas son < 61 o inexistentes). No se puede analizar el avance. Esta acción no se puede deshacer.';
     }
@@ -682,16 +814,33 @@ export class CoursesComponent implements OnInit {
     return (this.parallelAdvanceParallels || []).some((p) => p.sufficient);
   }
 
+  hasMissingGradesForParallelAdvance(): boolean {
+    const students = this.parallelAdvancePreview?.students || [];
+    // Bloquea si hay estudiantes con materias sin calificación/publicación pendiente.
+    return students.some((st: any) => (st?.pending || []).length > 0);
+  }
+
   confirmParallelAdvance() {
     if (this.parallelAdvanceSaving) return;
     if (!this.studentsParallel) return;
-    if (!this.parallelAdvanceParallelId) {
+    const isLastLevel = !!this.parallelAdvancePreview?.is_last_level;
+    if (!isLastLevel && !this.parallelAdvanceParallelId) {
       this.toast.error('Seleccione un paralelo del siguiente nivel');
       return;
     }
     this.parallelAdvanceSaving = true;
     this.parallelAdvanceConfirmOpen = false;
-    this.parallelService.advanceParallelLevel(this.studentsParallel.id, this.parallelAdvanceParallelId, this.parallelAdvanceMaxSubjects).subscribe({
+
+    // Selecciones manuales por estudiante (desde el detalle de asignación)
+    const selections: any = {};
+    for (const st of (this.parallelAdvancePreview?.students || [])) {
+      if (st?.__assignmentSelections && Object.keys(st.__assignmentSelections).length > 0) {
+        selections[String(st.id)] = st.__assignmentSelections;
+      }
+    }
+    const hasSelections = Object.keys(selections).length > 0;
+
+    this.parallelService.advanceParallelLevel(this.studentsParallel.id, this.parallelAdvanceParallelId, this.parallelAdvanceMaxSubjects, hasSelections ? selections : null).subscribe({
       next: (res) => {
         this.parallelAdvanceSaving = false;
         this.parallelAdvanceResult = res;
@@ -785,13 +934,34 @@ export class CoursesComponent implements OnInit {
     return groups;
   }
 
+  markFailedSubjectsAsRegistered() {
+    const candidates = (this.assignSubjectsList || []).filter(
+      (s: any) => s.observation !== 'Aprobado' && s.observation !== 'Aprobado con recuperación'
+    );
+    let changed = 0;
+    for (const s of candidates) {
+      if (s.status !== 'Registrado' || !s.enrolled) {
+        s.status = 'Registrado';
+        s.enrolled = true;
+        changed++;
+      }
+    }
+    if (changed === 0) {
+      this.toast.info('No hay materias reprobadas/faltantes para reinscribir');
+    } else {
+      this.toast.success(`${changed} materia(s) marcadas como Registrado. Guarde cambios para confirmar.`);
+    }
+    this.cdr.markForCheck();
+  }
+
   saveAssignSubjects() {
     if (!this.assignSubjectsStudent || !this.careerId) return;
     this.assignSubjectsSaving = true;
 
+    // Incluye también materias marcadas como Registrado aunque antes no estuvieran inscritas (reinscripción).
     const subjects = this.assignSubjectsList
       .filter(s => s.observation !== 'Aprobado' && s.observation !== 'Aprobado con recuperación')
-      .filter(s => s.enrolled)
+      .filter(s => s.enrolled || s.status === 'Registrado')
       .map(s => ({ subject_id: s.id, status: s.status }));
 
     this.studentService.assignSubjects(this.assignSubjectsStudent.id, this.careerId, subjects).subscribe({
@@ -839,41 +1009,15 @@ export class CoursesComponent implements OnInit {
     this.openAssignSubjects(student);
   }
 
-  // ── Detalle de calificaciones por estudiante ──
-  openGradesDetail(student: any) {
-    this.gradesDetailData = null;
-    this.loadingGradesDetail = true;
-    this.modalGradesDetail = true;
-
-    const studentId = student.id;
-    if (!studentId || !this.careerId) {
-      this.loadingGradesDetail = false;
-      this.toast.error('No se pudo determinar el estudiante o la carrera');
-      return;
-    }
-
-    this.studentService.getStudentGradesDetail(studentId, this.careerId).subscribe({
-      next: (res) => {
-        this.gradesDetailData = res;
-        this.loadingGradesDetail = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.loadingGradesDetail = false;
-        this.toast.error('Error al cargar calificaciones del estudiante');
-        this.cdr.markForCheck();
-      },
-    });
-  }
-
-  closeGradesDetail() {
-    this.modalGradesDetail = false;
-    this.gradesDetailData = null;
-  }
-
   // ── Detalle de asignación por estudiante (datos del preview) ──
+  assignmentDetailGroups: any[] = [];
+  assignmentSelectedCount = 0;
+
   openAssignmentDetail(student: any) {
     this.assignmentDetailStudent = student;
+    this.initAssignmentDetailSelections(student);
+    this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+    this.assignmentDetailGroups = this.buildAssignmentDetailGroups(student);
     this.modalAssignmentDetail = true;
     this.cdr.markForCheck();
   }
@@ -881,6 +1025,125 @@ export class CoursesComponent implements OnInit {
   closeAssignmentDetail() {
     this.modalAssignmentDetail = false;
     this.assignmentDetailStudent = null;
+    this.assignmentDetailGroups = [];
+    this.assignmentSelectedCount = 0;
+  }
+
+  initAssignmentDetailSelections(student: any): void {
+    if (!student) return;
+    if (!student.__assignmentSelections) student.__assignmentSelections = {};
+    const sel = student.__assignmentSelections;
+    for (const it of (student.assigned || [])) {
+      if (sel[it.id] === undefined) sel[it.id] = it.prerequisite_met === false ? 'no-asignar' : 'assign';
+    }
+    for (const it of (student.missing_by_prerequisite || [])) {
+      if (sel[it.id] === undefined) sel[it.id] = 'no-asignar';
+    }
+  }
+
+  getAssignmentSelection(subjectId: number): string {
+    const sel = this.assignmentDetailStudent?.__assignmentSelections || {};
+    return sel[subjectId] || 'no-asignar';
+  }
+
+  setAssignmentSelection(item: any, value: string): void {
+    if (!this.assignmentDetailStudent) return;
+    if (!this.assignmentDetailStudent.__assignmentSelections) this.assignmentDetailStudent.__assignmentSelections = {};
+    const sel = this.assignmentDetailStudent.__assignmentSelections;
+    if (value === 'assign') {
+      if (item?.prerequisite_met === false) {
+        this.toast.error(`No cumple prerrequisito: ${item?.subject_sigla || 'N/A'}`);
+        sel[item.id] = 'no-asignar';
+        this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+        return;
+      }
+      const limit = Number(this.parallelAdvanceMaxSubjects || 0);
+      const currentlyAssigned = sel[item.id] === 'assign';
+      if (!currentlyAssigned && this.assignmentSelectedCount >= limit) {
+        this.toast.error(`Límite de ${limit} materia(s) alcanzado. Aumente el límite o quite otra materia.`);
+        sel[item.id] = 'no-asignar';
+        this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+        return;
+      }
+      sel[item.id] = 'assign';
+    } else {
+      sel[item.id] = 'no-asignar';
+    }
+    this.assignmentSelectedCount = this.computeAssignmentSelectedCount();
+  }
+
+  computeAssignmentSelectedCount(): number {
+    const s = this.assignmentDetailStudent;
+    if (!s) return 0;
+    const sel = s.__assignmentSelections || {};
+    let count = 0;
+    for (const it of (s.assigned || [])) if (sel[it.id] === 'assign') count++;
+    for (const it of (s.missing_by_prerequisite || [])) if (sel[it.id] === 'assign') count++;
+    return count;
+  }
+
+  getAssignmentSelectedCount(): number {
+    return this.assignmentSelectedCount;
+  }
+
+  canAssignAssignmentItem(item: any): boolean {
+    if (item?.prerequisite_met === false) return false;
+    const sel = this.assignmentDetailStudent?.__assignmentSelections || {};
+    if (sel[item.id] === 'assign') return true;
+    return this.assignmentSelectedCount < Number(this.parallelAdvanceMaxSubjects || 0);
+  }
+
+  assignmentAssignDisabledReason(item: any): string {
+    if (item?.prerequisite_met === false) return ' (sin prerrequisito)';
+    const sel = this.assignmentDetailStudent?.__assignmentSelections || {};
+    if (sel[item.id] !== 'assign' && this.assignmentSelectedCount >= Number(this.parallelAdvanceMaxSubjects || 0)) {
+      return ' (límite alcanzado)';
+    }
+    return '';
+  }
+
+  levelUnitLabel(level?: number): string {
+    const t = Number(this.parallelAdvancePreview?.career_type);
+    return t === 1 ? 'Año' : 'Semestre';
+  }
+
+  buildAssignmentDetailGroups(student: any): any[] {
+    const s = student;
+    if (!s) return [];
+
+    const map = new Map<number, any>();
+    const ensure = (level: number) => {
+      const lv = Number(level || 0);
+      if (!map.has(lv)) {
+        map.set(lv, { level: lv, approved: [], repeated: [], pending: [], assigned: [], missing: [] });
+      }
+      return map.get(lv);
+    };
+
+    for (const it of (s.approved || [])) ensure(it.level).approved.push(it);
+    for (const it of (s.repeated || [])) ensure(it.level).repeated.push(it);
+    for (const it of (s.pending || [])) ensure(it.level).pending.push(it);
+    for (const it of (s.assigned || [])) ensure(it.level).assigned.push(it);
+    for (const it of (s.missing_by_prerequisite || [])) ensure(it.level).missing.push(it);
+
+    const nextLevel = Number(this.parallelAdvancePreview?.new_level || 0);
+    const groups = Array.from(map.values()).sort((a: any, b: any) => {
+      const aNext = nextLevel > 0 && a.level === nextLevel ? 0 : 1;
+      const bNext = nextLevel > 0 && b.level === nextLevel ? 0 : 1;
+      return (aNext - bNext) || (a.level - b.level);
+    });
+    for (const g of groups) {
+      const byName = (a: any, b: any) => String(a?.name || '').localeCompare(String(b?.name || ''));
+      g.approved.sort(byName); g.repeated.sort(byName); g.pending.sort(byName); g.assigned.sort(byName); g.missing.sort(byName);
+      g.total = g.approved.length + g.repeated.length + g.pending.length + g.assigned.length + g.missing.length;
+      g.isNextLevel = nextLevel > 0 && g.level === nextLevel;
+    }
+    return groups;
+  }
+
+  // Compat: ya no se usa en template (se usa assignmentDetailGroups cacheado)
+  getAssignmentDetailGroups(): any[] {
+    return this.assignmentDetailGroups;
   }
 
   getGradeColor(grade: number | null): string {
