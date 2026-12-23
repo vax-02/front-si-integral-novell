@@ -5,11 +5,12 @@ import { SubjectService } from '../../service/subject.service';
 import { DocenteService } from '../../service/docente.service';
 import { BaseModalComponent } from '../../shared/base-modal/base-modal.component';
 import { ButtonComponent } from '../../shared/button/button.component';
+import { BaseModalConfirmComponent } from '../../shared/base-modal-confirm/base-modal-confirm.component';
 
 @Component({
   selector: 'app-subjects',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseModalComponent, ButtonComponent],
+  imports: [CommonModule, FormsModule, BaseModalComponent, ButtonComponent, BaseModalConfirmComponent],
   templateUrl: './subjects.component.html',
   styleUrl: './subjects.component.css',
 })
@@ -41,6 +42,11 @@ export class SubjectsComponent {
   docentesFiltered: any[] = [];
   selectedParallelIdForAssign: number | null = null;
   assigningDocente = false;
+
+  // Confirmación desasignar docente
+  modalConfirmRemoveDocente = false;
+  removingDocente = false;
+  docenteToRemove: any = null;
 
   // Modal Histórico
   modalHistoryOpen = false;
@@ -179,13 +185,28 @@ export class SubjectsComponent {
   }
 
   /** Desasignar docente (baja lógica) */
-  removeDocente(docenteId: number, parallelId: number) {
-    if (!this.selectedSubject) return;
+  askRemoveDocente(docente: any) {
+    this.docenteToRemove = docente;
+    this.modalConfirmRemoveDocente = true;
+  }
 
-    this.subjectService.removeDocente(this.selectedSubject.id, docenteId, parallelId).subscribe({
+  cancelRemoveDocente() {
+    this.modalConfirmRemoveDocente = false;
+    this.docenteToRemove = null;
+  }
+
+  confirmRemoveDocente() {
+    if (!this.selectedSubject || !this.docenteToRemove) return;
+    this.removingDocente = true;
+    this.subjectService.removeDocente(this.selectedSubject.id, this.docenteToRemove.id, this.docenteToRemove.parallel_id).subscribe({
       next: () => {
+        this.removingDocente = false;
+        this.cancelRemoveDocente();
         this.loadDetailAfterAction();
       },
+      error: () => {
+        this.removingDocente = false;
+      }
     });
   }
 

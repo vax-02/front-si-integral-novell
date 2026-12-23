@@ -279,56 +279,127 @@
                   <th class="px-4 py-3 text-left">Sigla</th>
                   <th class="px-4 py-3 text-left">Materia</th>
                   <th class="px-4 py-3 text-center">Prerrequisito</th>
+                  <th class="px-4 py-3 text-center">Paralelo</th>
+                  <th class="px-4 py-3 text-center">Turno</th>
+                  <th class="px-4 py-3 text-left">Docente de materia</th>
                   <th class="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
 
-              <tbody class="divide-y">
-                <tr
-                  *ngFor="let subject of group.subjects"
-                  class="hover:bg-slate-50"
-                >
-                  <!-- SIGLA -->
-                  <td class="px-4 py-3 font-medium text-slate-700">
-                    {{ subject.sigla }}
-                  </td>
-
-                  <!-- MATERIA -->
-                  <td class="px-4 py-3">
-                    {{ subject.name }}
-                  </td>
-
-                  <!-- PRERREQUISITO -->
-                  <td class="px-4 py-3 text-center">
-                    <span
-                      *ngIf="subject.subject_id; else none"
-                      class="text-blue-600 font-medium"
+              <tbody class="divide-y [&>tr>td]:align-middle [&>ng-container>tr>td]:align-middle [&>ng-container>ng-container>tr>td]:align-middle">
+                <ng-container *ngFor="let subject of group.subjects">
+                  <ng-container *ngIf="(subject.parallel_assignments?.length || 0) > 0; else subjectNoAssignments">
+                    <tr
+                      *ngFor="let pa of subject.parallel_assignments; let i = index"
+                      class="hover:bg-slate-50 align-middle"
                     >
-                      {{ getSubjectName(subject.subject_id) }}
-                    </span>
-
-                    <ng-template #none>
-                      <span class="text-slate-400">—</span>
-                    </ng-template>
-                  </td>
-
-                  <td class="px-4 py-3 text-right">
-                    <div class="flex justify-end gap-2">
-                      <button
-                        (click)="openSubjectModal('edit', subject)"
-                        class="px-2 py-2 rounded-lg bg-amber-500 text-white text-xs hover:bg-amber-600"
+                      <!-- SIGLA -->
+                      <td
+                        *ngIf="i === 0"
+                        [attr.rowspan]="subject.parallel_assignments.length"
+                        class="px-4 py-3 font-medium text-slate-700 border-r border-slate-100"
                       >
-                        <i class="fa-solid fa-pen"></i>
-                      </button>
-                      <button
-                        (click)="openDeleteSubjectConfirm(subject)"
-                        class="px-2 py-2 rounded-lg bg-rose-500 text-white text-xs hover:bg-rose-600"
+                        {{ subject.sigla }}
+                      </td>
+
+                      <!-- MATERIA -->
+                      <td
+                        *ngIf="i === 0"
+                        [attr.rowspan]="subject.parallel_assignments.length"
+                        class="px-4 py-3 border-r border-slate-100"
                       >
-                        <i class="fa-solid fa-trash"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                        {{ subject.name }}
+                      </td>
+
+                      <!-- PRERREQUISITO -->
+                      <td
+                        *ngIf="i === 0"
+                        [attr.rowspan]="subject.parallel_assignments.length"
+                        class="px-4 py-3 text-center border-r border-slate-100"
+                      >
+                        <span *ngIf="subject.subject_id" class="text-blue-600 font-medium">
+                          {{ getSubjectName(subject.subject_id) }}
+                        </span>
+                        <span *ngIf="!subject.subject_id" class="text-slate-400">—</span>
+                      </td>
+
+                      <!-- PARALELO -->
+                      <td class="px-4 py-3 text-center text-slate-700">
+                        {{ pa.paralelo || '—' }}
+                      </td>
+
+                      <!-- TURNO -->
+                      <td class="px-4 py-3 text-center text-slate-600">
+                        {{ pa.turno || '—' }}
+                      </td>
+
+                      <!-- DOCENTE -->
+                      <td class="px-4 py-3 text-slate-700">
+                        <span [class.text-slate-400]="!pa.docente_name || pa.docente_name === 'Sin docente'">
+                          {{ pa.docente_name || 'Sin docente' }}
+                        </span>
+                      </td>
+
+                      <!-- ACCIONES -->
+                      <td
+                        *ngIf="i === 0"
+                        [attr.rowspan]="subject.parallel_assignments.length"
+                        class="px-4 py-3 text-right border-l border-slate-100"
+                      >
+                        <div class="flex justify-end gap-2">
+                          <button
+                            (click)="openSubjectModal('edit', subject)"
+                            class="px-2 py-2 rounded-lg bg-amber-500 text-white text-xs hover:bg-amber-600"
+                          >
+                            <i class="fa-solid fa-pen"></i>
+                          </button>
+                          <button
+                            (click)="openDeleteSubjectConfirm(subject)"
+                            class="px-2 py-2 rounded-lg bg-rose-500 text-white text-xs hover:bg-rose-600"
+                          >
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+
+                  <ng-template #subjectNoAssignments>
+                    <tr class="hover:bg-slate-50 align-middle">
+                      <td class="px-4 py-3 font-medium text-slate-700 align-middle">
+                        {{ subject.sigla }}
+                      </td>
+                      <td class="px-4 py-3">
+                        {{ subject.name }}
+                      </td>
+                      <td class="px-4 py-3 text-center">
+                        <span *ngIf="subject.subject_id" class="text-blue-600 font-medium">
+                          {{ getSubjectName(subject.subject_id) }}
+                        </span>
+                        <span *ngIf="!subject.subject_id" class="text-slate-400">—</span>
+                      </td>
+                      <td class="px-4 py-3 text-center text-slate-400">—</td>
+                      <td class="px-4 py-3 text-center text-slate-400">—</td>
+                      <td class="px-4 py-3 text-slate-400">Sin asignación</td>
+                      <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end gap-2">
+                          <button
+                            (click)="openSubjectModal('edit', subject)"
+                            class="px-2 py-2 rounded-lg bg-amber-500 text-white text-xs hover:bg-amber-600"
+                          >
+                            <i class="fa-solid fa-pen"></i>
+                          </button>
+                          <button
+                            (click)="openDeleteSubjectConfirm(subject)"
+                            class="px-2 py-2 rounded-lg bg-rose-500 text-white text-xs hover:bg-rose-600"
+                          >
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </ng-container>
               </tbody>
             </table>
           </div>
