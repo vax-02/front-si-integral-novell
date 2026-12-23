@@ -21,6 +21,8 @@ export class WorkshopsComponent implements OnInit {
   workshops: Workshop[] = [];
   total = 0;
   active = 0;
+  page = 1;
+  lastPage = 1;
 
   workshopForm: FormGroup;
   editionForm: FormGroup;
@@ -77,14 +79,17 @@ export class WorkshopsComponent implements OnInit {
     this.loadWorkshops();
   }
 
-  loadWorkshops() {
+  loadWorkshops(page = 1) {
     this.loading = true;
-    this.workshopService.getWorkshops().subscribe({
+    this.workshopService.getWorkshops(page).subscribe({
       next: (res) => {
         this.loading = false;
-        this.workshops = res.workshops;
-        this.total = res.total;
-        this.active = res.active;
+        const paginated = res.workshops;
+        this.workshops = paginated?.data || paginated || [];
+        this.total = res.total ?? paginated?.total ?? 0;
+        this.active = res.active ?? 0;
+        this.page = paginated?.current_page ?? page;
+        this.lastPage = paginated?.last_page ?? 1;
       },
       error: () => {
         this.loading = false;
