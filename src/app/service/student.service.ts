@@ -95,6 +95,12 @@ export class StudentService {
     });
   }
 
+  assignStudentParallel(studentId: number, data: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl.students.index}/${studentId}/parallel`, data, {
+      headers: this.getHeaders(),
+    });
+  }
+
   toggleStatus(studentId: number): Observable<any> {
     return this.http.put<any>(`${this.apiUrl.students.index}/${studentId}/toggle-status`, {}, {
       headers: this.getHeaders(),

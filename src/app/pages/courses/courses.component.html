@@ -937,6 +937,7 @@
               >
                 <div class="flex flex-col items-center gap-1">
                   <span
+                    *ngIf="!sg.is_falta"
                     class="font-medium"
                     [ngClass]="{
                       'text-red-600': isFailingGrade(sg.display_grade),
@@ -947,6 +948,13 @@
                     {{ sg.display_grade !== null && sg.display_grade !== undefined ? sg.display_grade : '—' }}
                   </span>
                   <span
+                    *ngIf="sg.is_falta"
+                    class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap"
+                    title="No registrada en la gestión"
+                  >
+                    Falta
+                  </span>
+                  <span
                     *ngIf="sg.missing_publish"
                     class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700 whitespace-nowrap"
                   >
@@ -955,25 +963,34 @@
                 </div>
               </td>
               <td class="p-3 align-middle">
-                <span
-                  *ngIf="student.has_pending_publish"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 whitespace-nowrap"
-                >
-                  <i class="fas fa-exclamation-circle"></i>
-                  Faltan publicar ({{ student.missing_publish_count }})
-                </span>
-                <span
-                  *ngIf="!student.has_pending_publish && student.missing_grade_count > 0"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 whitespace-nowrap"
-                >
-                  Sin notas ({{ student.missing_grade_count }})
-                </span>
-                <span
-                  *ngIf="!student.has_pending_publish && student.missing_grade_count === 0"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 whitespace-nowrap"
-                >
-                  Completo
-                </span>
+                <div class="flex flex-col gap-1 items-start">
+                  <span
+                    *ngIf="student.has_pending_publish"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 whitespace-nowrap"
+                  >
+                    <i class="fas fa-exclamation-circle"></i>
+                    Faltan publicar ({{ student.missing_publish_count }})
+                  </span>
+                  <span
+                    *ngIf="!student.has_pending_publish && student.missing_grade_count > 0"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 whitespace-nowrap"
+                  >
+                    Sin notas ({{ student.missing_grade_count }})
+                  </span>
+                  <span
+                    *ngIf="student.falta_count > 0"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap"
+                    title="Materias no registradas en la gestión"
+                  >
+                    Falta ({{ student.falta_count }})
+                  </span>
+                  <span
+                    *ngIf="!student.has_pending_publish && student.missing_grade_count === 0"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 whitespace-nowrap"
+                  >
+                    {{ student.falta_count > 0 ? 'Sin pendientes de nota' : 'Completo' }}
+                  </span>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -1617,9 +1634,9 @@
           </div>
         </div>
 
-        <!-- Bloqueo por materias -->
+        <!-- Bloqueo por materias (hard block: sin nota/no inscrito) -->
         <div
-          *ngIf="advancePreview.can_advance === false"
+          *ngIf="advancePreview.can_advance === false && !advancePreview.all_failed && !advanceIsLastLevel"
           class="bg-red-50 border border-red-200 rounded-xl p-4"
         >
           <p class="text-sm font-semibold text-red-700 mb-2">
@@ -1656,20 +1673,52 @@
           </button>
         </div>
 
+        <!-- Caso 2: reprobó todo (no último nivel) -->
         <div
-          *ngIf="advanceIsLastLevel"
-          class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center"
+          *ngIf="advancePreview.all_failed && !advanceIsLastLevel"
+          class="bg-amber-50 border border-amber-200 rounded-xl p-4"
         >
-          <p class="text-sm font-semibold text-emerald-700 mb-3">
-            <i class="fas fa-graduation-cap mr-1"></i>
-            El estudiante cursa el &uacute;ltimo nivel de la carrera.
+          <p class="text-sm font-semibold text-amber-700 mb-2">
+            <i class="fas fa-exclamation-triangle mr-1"></i> Reprobó todas las materias del nivel
+          </p>
+          <p class="text-xs text-amber-700 mb-3" *ngIf="advanceCurrentLevel === 1">
+            Se reinscribirán todas las materias y el estudiante permanecerá en el mismo paralelo (Caso 2A).
+          </p>
+          <p class="text-xs text-amber-700 mb-3" *ngIf="(advanceCurrentLevel ?? 0) > 1">
+            Se reinscribirán todas las materias y se quitará el paralelo activo. La asignación de paralelo será manual (Caso 2B).
           </p>
           <button
-            class="bg-emerald-500 hover:bg-emerald-600 px-4 py-2 text-sm rounded-lg text-white"
+            class="bg-amber-500 hover:bg-amber-600 px-4 py-2 text-sm rounded-lg text-white"
+            [disabled]="advanceSaving"
+            (click)="advanceConfirmOpen = true"
+          >
+            <i class="fas fa-sync-alt mr-1"></i> {{ advanceActionLabel }}
+          </button>
+        </div>
+
+        <div
+          *ngIf="advanceIsLastLevel"
+          class="rounded-xl p-4 text-center border"
+          [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'"
+        >
+          <p class="text-sm font-semibold mb-2"
+            [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'text-amber-700' : 'text-emerald-700'">
+            <i class="fas mr-1" [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'fa-exclamation-triangle' : 'fa-graduation-cap'"></i>
+            El estudiante cursa el &uacute;ltimo nivel de la carrera.
+          </p>
+          <p class="text-xs mb-3" [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'text-amber-700' : 'text-emerald-700'">
+            {{ (advancePreview.all_failed || advancePreview.arrastre)
+              ? 'Tiene materias reprobadas/pendientes: se reinscribirán las faltantes y se quitará el paralelo activo (asignación manual).'
+              : 'Aprobó todas las materias: se consolidará el egreso y se quitará el paralelo activo.' }}
+          </p>
+          <button
+            class="px-4 py-2 text-sm rounded-lg text-white"
+            [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-500 hover:bg-emerald-600'"
             [disabled]="advanceSaving"
             (click)="advanceEgressConfirmOpen = true"
           >
-            <i class="fas fa-user-graduate mr-1"></i> Egresar estudiante
+            <i class="fas mr-1" [ngClass]="(advancePreview.all_failed || advancePreview.arrastre) ? 'fa-sync-alt' : 'fa-user-graduate'"></i>
+            {{ (advancePreview.all_failed || advancePreview.arrastre) ? 'Consolidar cierre (último nivel)' : 'Egresar estudiante' }}
           </button>
         </div>
 
@@ -1816,7 +1865,7 @@
         </div>
 
         <div
-          *ngIf="!advanceIsLastLevel"
+          *ngIf="!advanceIsLastLevel && !advancePreview.all_failed"
           class="grid md:grid-cols-2 gap-4 items-end"
         >
           <div>
@@ -1840,7 +1889,7 @@
         </div>
 
         <p
-          *ngIf="!advanceIsLastLevel && advanceParallels.length === 0"
+          *ngIf="!advanceIsLastLevel && !advancePreview.all_failed && advanceParallels.length === 0"
           class="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl p-3"
         >
           No existen paralelos disponibles para el siguiente nivel. Cree uno
@@ -1855,7 +1904,7 @@
             Cerrar
           </button>
           <button
-            *ngIf="!advanceIsLastLevel"
+            *ngIf="!advanceIsLastLevel && !advancePreview.all_failed"
             class="px-4 py-2 text-sm rounded-lg text-white"
             [class]="
               advancePreview.can_advance !== false
@@ -1873,7 +1922,7 @@
             ></i>
             {{
               advancePreview.can_advance !== false
-                ? "Avanzar de Nivel"
+                ? advanceActionLabel
                 : "No puede avanzar"
             }}
           </button>

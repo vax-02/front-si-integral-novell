@@ -588,9 +588,37 @@ export class CoursesComponent implements OnInit {
     });
   }
 
+  get advanceNeedsParallel(): boolean {
+    if (!this.advancePreview) return true;
+    if (this.advanceIsLastLevel) return false;
+    if (this.advancePreview.all_failed) return false;
+    return true;
+  }
+
+  get advanceActionLabel(): string {
+    if (!this.advancePreview) return 'Confirmar';
+    if (this.advanceIsLastLevel) return 'Consolidar cierre';
+    if (this.advancePreview.all_failed && this.advanceCurrentLevel === 1) return 'Consolidar (queda en mismo paralelo)';
+    if (this.advancePreview.all_failed) return 'Consolidar (quitar paralelo)';
+    if (this.advancePreview.arrastre) return 'Avanzar con arrastre';
+    return 'Confirmar Avance';
+  }
+
   get advanceConfirmMessage(): string {
     if (!this.advancePreview) {
-      return '¿Confirma el avance de nivel del estudiante?';
+      return '¿Confirma la acción para el estudiante?';
+    }
+    if (this.advancePreview.is_last_level) {
+      if (this.advancePreview.all_failed || this.advancePreview.arrastre) {
+        return 'Se consolidarán materias reprobadas como reinscritas y se quitará el paralelo activo (asignación manual).';
+      }
+      return 'Se consolidará el egreso: todas las materias aprobadas y se quitará el paralelo activo.';
+    }
+    if (this.advancePreview.all_failed && this.advanceCurrentLevel === 1) {
+      return 'Reprobó todas las materias del nivel 1: se reinscribirán y permanecerá en el mismo paralelo.';
+    }
+    if (this.advancePreview.all_failed) {
+      return 'Reprobó todas las materias: se reinscribirán y se quitará el paralelo activo (asignación manual).';
     }
     const parts = [
       `Moverá al estudiante del nivel ${this.ordinalLabel(this.advanceCurrentLevel)} al ${this.ordinalLabel(this.advanceNextLevel)}.`,
@@ -605,22 +633,25 @@ export class CoursesComponent implements OnInit {
   confirmAdvance() {
     if (this.advanceSaving) return;
     if (!this.advanceStudent) return;
-    if (!this.advanceParallelId) {
+    const needsParallel = this.advanceNeedsParallel;
+    if (needsParallel && !this.advanceParallelId) {
       this.toast.error('Seleccione un paralelo del siguiente nivel');
       return;
     }
     this.advanceSaving = true;
     this.advanceConfirmOpen = false;
-    this.studentService.advanceLevel(this.advanceStudent.id, {
+    const payload: any = {
       career_id: this.careerId,
-      parallel_id: this.advanceParallelId,
-    }).subscribe({
+    };
+    if (this.advanceParallelId) payload.parallel_id = this.advanceParallelId;
+    this.studentService.advanceLevel(this.advanceStudent.id, payload).subscribe({
       next: (res) => {
         this.advanceSaving = false;
         this.advanceResult = res;
         this.advanceResultModal = true;
-        this.toast.success('Nivel avanzado correctamente');
+        this.toast.success(res?.message || 'Proceso completado correctamente');
         this.reloadParallelStudents();
+        this.loadCourses();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
@@ -636,7 +667,7 @@ export class CoursesComponent implements OnInit {
           this.cdr.markForCheck();
           return;
         }
-        this.toast.error('Error al avanzar de nivel');
+        this.toast.error('Error al procesar el avance de nivel');
         this.cdr.markForCheck();
       }
     });
@@ -654,6 +685,7 @@ export class CoursesComponent implements OnInit {
         this.toast.success(res?.message || 'Estudiante egresado correctamente');
         this.closeAdvance();
         this.reloadParallelStudents();
+        this.loadCourses();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
@@ -847,6 +879,7 @@ export class CoursesComponent implements OnInit {
         this.parallelAdvanceResultModal = true;
         this.toast.success(res?.message || 'Paralelo avanzado de nivel correctamente');
         this.reloadParallelStudents();
+        this.loadCourses();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
