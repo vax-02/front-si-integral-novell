@@ -372,24 +372,24 @@ export class PaymentManagementComponent {
 
   changePage(page: number) {
     this.filters.page = page;
-    this.applyFilters();
+    this.loadConcepts();
   }
   nextPage() {
     if (this.currentPage < this.lastPage) {
-      this.filters.page++;
-      this.applyFilters();
+      this.filters.page = this.currentPage + 1;
+      this.loadConcepts();
     }
   }
   previousPage() {
     if (this.currentPage > 1) {
-      this.filters.page--;
-      this.applyFilters();
+      this.filters.page = this.currentPage - 1;
+      this.loadConcepts();
     }
   }
 
   filter() {
     this.filters.page = 1;
-    this.applyFilters();
+    this.loadConcepts();
   }
 
   generateGestion(): void {

@@ -22,10 +22,16 @@ export class BaseModalComponent {
   @Input() showCancel = true;
   @Input() showConfirm = true;
   @Input() loading = false;
+  @Input() contentLoading = false;
+  @Input() skeletonRows = 4;
   @Input() confirmButtonClass = 'bg-blue-600 hover:bg-blue-700';
   @Input() zIndex = 'z-50';
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
+
+  get skeletonItems(): number[] {
+    return Array.from({ length: this.skeletonRows }, (_, i) => i);
+  }
 
   get modalSize() {
     switch (this.size) {

@@ -162,7 +162,7 @@
   </div>
 
   <app-base-modal [isOpen]="modalDetail" title="Historial de pago" subtitle="Historial de mensualidades" size="xl"
-    [loading]="loadingModalData" [showCancel]="false" confirmText="Aceptar" (confirm)="modalDetail = false"
+    [contentLoading]="loadingModalData" [showCancel]="false" confirmText="Aceptar" (confirm)="modalDetail = false"
     (cancel)="modalDetail = false">
     <div class="bg-white rounded-xl p-6 w-full">
   <!-- Información del estudiante -->
