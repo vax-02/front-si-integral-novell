@@ -39,6 +39,10 @@ export class InstitutionComponent implements OnInit {
       ],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(50)]],
       rm: ['', [Validators.maxLength(20)]],
+      facebook: ['', [Validators.maxLength(255)]],
+      tiktok: ['', [Validators.maxLength(255)]],
+      whatsapp: ['', [Validators.pattern(/^\d{0,15}$/)]],
+      instagram: ['', [Validators.maxLength(255)]],
     });
   }
 
@@ -54,6 +58,10 @@ export class InstitutionComponent implements OnInit {
           cellphone: resp.cellphone,
           email: resp.email,
           rm: resp.rm,
+          facebook: resp.facebook,
+          tiktok: resp.tiktok,
+          whatsapp: resp.whatsapp,
+          instagram: resp.instagram,
         });
       },
       error: () => {

@@ -1,4 +1,4 @@
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="max-w-6xl mx-auto space-y-6">
 
   <!-- HEADER -->
   <div class="bg-white p-6 rounded-2xl shadow-lg flex items-center justify-between">
@@ -14,48 +14,83 @@
 
   <!-- FORM -->
   <div class="bg-white p-6 rounded-2xl shadow-lg space-y-6">
-
-    <h3 class="text-lg font-semibold text-slate-700 border-l-4 border-blue-500 pl-3">
-      Información Institucional
-    </h3>
-
     <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Columna izquierda: Información institucional -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold text-slate-700 border-l-4 border-blue-500 pl-3">
+            Información Institucional
+          </h3>
 
-      <div class="grid gap-4">
-        <!-- Dirección -->
-        <app-base-input
-          class="block w-full"
-          text="Dirección"
-          formControlName="address">
-        </app-base-input>
+          <div class="grid gap-4">
+            <app-base-input
+              class="block w-full"
+              text="Dirección"
+              formControlName="address">
+            </app-base-input>
 
-        <!-- Celular -->
-        <app-base-input
-          class="block w-full"
-          text="Celular institucional"
-          type_i="tel"
-          formControlName="cellphone">
-        </app-base-input>
+            <app-base-input
+              class="block w-full"
+              text="Celular institucional"
+              type_i="tel"
+              formControlName="cellphone">
+            </app-base-input>
 
-        <!-- Correo -->
-        <app-base-input
-          class="block w-full"
-          text="Correo institucional"
-          type_i="email"
-          formControlName="email">
-        </app-base-input>
+            <app-base-input
+              class="block w-full"
+              text="Correo institucional"
+              type_i="email"
+              formControlName="email">
+            </app-base-input>
 
-        <!-- RM -->
-        <app-base-input
-          class="block w-full"
-          text="R.M."
-          formControlName="rm">
-        </app-base-input>
+            <app-base-input
+              class="block w-full"
+              text="R.M."
+              formControlName="rm">
+            </app-base-input>
+          </div>
+        </div>
 
+        <!-- Columna derecha: Redes sociales -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold text-slate-700 border-l-4 border-blue-500 pl-3">
+            Redes sociales (links)
+          </h3>
+
+          <div class="grid gap-4">
+            <app-base-input
+              class="block w-full"
+              text="Facebook (URL)"
+              formControlName="facebook"
+              placeholder="https://www.facebook.com/...">
+            </app-base-input>
+
+            <app-base-input
+              class="block w-full"
+              text="TikTok (URL)"
+              formControlName="tiktok"
+              placeholder="https://www.tiktok.com/@...">
+            </app-base-input>
+
+            <app-base-input
+              class="block w-full"
+              text="WhatsApp (número)"
+              type_i="tel"
+              formControlName="whatsapp"
+              placeholder="Ej: 70000000">
+            </app-base-input>
+
+            <app-base-input
+              class="block w-full"
+              text="Instagram (URL)"
+              formControlName="instagram"
+              placeholder="https://www.instagram.com/...">
+            </app-base-input>
+          </div>
+        </div>
       </div>
 
-      <div class="flex justify-end pt-5">
-
+      <div class="flex justify-end pt-6">
         <app-button
           label="Guardar Información"
           type="primary"
@@ -63,11 +98,8 @@
           [loading]="loading"
           [disabled]="loading || form.invalid">
         </app-button>
-
       </div>
-
     </form>
-
   </div>
 
 </div>
