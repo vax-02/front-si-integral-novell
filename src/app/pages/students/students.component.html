@@ -90,7 +90,7 @@
             <th class="p-4 text-center">Matrícula</th>
             <th class="p-4 text-center">Carrera</th>
             <th class="p-4 text-center">Estado</th>
-            <th class="p-4 text-center" *ngIf="!isSecretaria">Acciones</th>
+            <th class="p-4 text-center">Acciones</th>
           </tr>
         </thead>
 
@@ -183,13 +183,13 @@
             </td>
             <td class="p-4 text-center" *ngIf="isSecretaria">
               <div class="flex justify-center">
-                <button
+                <app-button
                   title="Descargar historial académico"
+                  icon="fas fa-file-excel"
+                  variant="primary"
+                  [loading]="downloadingStudentId === student.id"
                   (click)="selectedStudent = student; exportAcademicHistory()"
-                  class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600 transition inline-flex items-center gap-1"
-                >
-                  <i class="text-lg fas fa-file-excel"></i>
-                </button>
+                ></app-button>
               </div>
             </td>
           </tr>

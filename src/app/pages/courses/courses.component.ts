@@ -321,24 +321,28 @@ export class CoursesComponent implements OnInit {
     if (this.openModalEdit && this.parallelSelect) {
       // Editar paralelo existente
       this.parallelService.updateParallel(this.parallelSelect.id, this.formParallel.value).subscribe({
-        next: (resp) => {
+        next: () => {
           this.loadingModal = false;
-          this.toast.success('Paralelo actualizado correctamente.');
-          this.loadCourses()
+          const updated = this.formParallel.value;
+          const oldLimit = Number(this.parallelSelect.limit) || 0;
+          const newLimit = Number(updated.limit) || 0;
+          const delta = newLimit - oldLimit;
 
-          this.parallelService.getParallelsByCourse(this.courseIdSelect).subscribe({
-            next: (resp) => {
-              this.loadingModal = false;
-              this.totalStudents = resp.summary.total_students;
-              this.totalCapacity = resp.summary.total_capacity;
-              this.parallels = resp.parallels;
-              this.cdr.markForCheck();
-            },
-            error: (err) => {
-              this.loadingModal = false;
-              this.cdr.markForCheck();
-            },
-          });
+          const idx = this.parallels.findIndex((p) => p.id === this.parallelSelect.id);
+          if (idx !== -1) {
+            this.parallels[idx] = {
+              ...this.parallels[idx],
+              turno: updated.turno,
+              paralelo: updated.parallel,
+              limit: newLimit,
+            };
+            this.parallels = [...this.parallels];
+          }
+
+          this.totalCapacity = (Number(this.totalCapacity) || 0) + delta;
+          this.totalLimit = (Number(this.totalLimit) || 0) + delta;
+
+          this.toast.success('Paralelo actualizado correctamente.');
           this.openModalEdit = false;
           this.parallelSelect = null;
           this.cdr.markForCheck();
@@ -876,10 +880,35 @@ export class CoursesComponent implements OnInit {
       next: (res) => {
         this.parallelAdvanceSaving = false;
         this.parallelAdvanceResult = res;
-        this.parallelAdvanceResultModal = true;
         this.toast.success(res?.message || 'Paralelo avanzado de nivel correctamente');
-        this.reloadParallelStudents();
-        this.loadCourses();
+
+        // Cerrar modales previos y dejar solo "Ver paralelos"
+        this.parallelAdvanceConfirmOpen = false;
+        this.closeParallelAdvance();
+        this.cancelStudents();
+        this.parallelAdvanceResultModal = false;
+
+        // Actualizar conteo de activos del paralelo en "Ver paralelos"
+        if (this.courseIdSelect) {
+          this.parallelService.getParallelsByCourse(this.courseIdSelect).subscribe({
+            next: (resp) => {
+              this.totalStudents = resp.summary?.total_students ?? this.totalStudents;
+              this.totalCapacity = resp.summary?.total_capacity ?? this.totalCapacity;
+              this.parallels = resp.parallels || [];
+              const course = this.courses.find((c: any) => c.id === this.courseIdSelect);
+              if (course) {
+                course.students_count = resp.summary?.total_students ?? course.students_count;
+                course.parallels_count = (resp.parallels || []).length;
+                this.courses = [...this.courses];
+              }
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              this.cdr.markForCheck();
+            },
+          });
+        }
+
         this.cdr.markForCheck();
       },
       error: (err: any) => {

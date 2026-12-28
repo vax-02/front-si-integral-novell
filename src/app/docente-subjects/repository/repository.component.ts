@@ -116,6 +116,7 @@ export class RepositoryComponent implements OnInit {
 
   // ── Subir material ──
   openUpload() {
+    if (!this.subjects || this.subjects.length === 0) return;
     this.resetUploadForm();
     this.showUploadForm = true;
   }

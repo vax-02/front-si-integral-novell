@@ -246,7 +246,7 @@
   <app-base-modal
     [isOpen]="openModalEdit"
     title="Editar paralelo"
-    size="md"
+    size="sm"
     confirmText="Guardar cambios"
     cancelText="Cancelar"
     [loading]="loadingModal"
@@ -295,7 +295,7 @@
     [subtitle]="subtitleNewParallel"
     size="xl"
     confirmText="Aceptar"
-    [loading]="loadingModal"
+    [contentLoading]="loadingModal"
     (confirm)="cancelView()"
     [showCancel]="false"
     (cancel)="openModalView = false"
@@ -303,43 +303,12 @@
     <div class="space-y-6">
       <!-- Botón crear nuevo paralelo -->
       <div class="flex justify-end">
-        <button
+        <app-button
+          label="Agregar"
+          icon="fas fa-plus"
+          variant="primary"
           (click)="openModalAddParallelFromView()"
-          class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700 transition flex items-center gap-2"
-        >
-          <i class="fas fa-plus"></i>
-          Crear nuevo paralelo
-        </button>
-      </div>
-
-      <!-- Loading skeleton -->
-      <div *ngIf="loadingModal" class="grid lg:grid-cols-2 gap-4">
-        <div
-          *ngFor="let i of [1, 2, 3, 4]"
-          class="rounded-xl border border-slate-200 p-3 animate-pulse"
-        >
-          <div class="flex justify-between">
-            <div class="space-y-2">
-              <div class="h-5 w-full max-w-[140px] bg-slate-200 rounded"></div>
-              <div class="h-3 w-full max-w-[80px] bg-slate-200 rounded"></div>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 bg-slate-200 rounded-lg"></div>
-              <div class="w-8 h-8 bg-slate-200 rounded-lg"></div>
-              <div class="w-8 h-8 bg-slate-200 rounded-lg"></div>
-            </div>
-          </div>
-          <div class="mt-4">
-            <div class="w-full flex items-center gap-4 mt-2">
-              <div class="h-4 w-28 bg-slate-200 rounded shrink-0"></div>
-              <div class="flex-1 h-3 bg-slate-200 rounded-full"></div>
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="w-8 h-8 bg-slate-200 rounded-lg"></div>
-                <div class="w-8 h-8 bg-slate-200 rounded-lg"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ></app-button>
       </div>
 
       <!-- Lista de paralelos -->
@@ -357,28 +326,25 @@
               </h2>
               <p class="text-xs">Turno: {{ parallel.turno }}</p>
             </div>
-            <div class="flex items-center gap-3">
-              <button
-                (click)="selectParallel(parallel)"
+            <div class="flex items-center gap-2">
+              <app-button
                 title="Ver horario"
-                class="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
-              >
-                <i class="fas fa-clock"></i>
-              </button>
-              <button
-                (click)="openMaterials(parallel)"
+                icon="fas fa-clock"
+                variant="detail"
+                (click)="selectParallel(parallel)"
+              ></app-button>
+              <app-button
                 title="Ver materiales"
-                class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition"
-              >
-                <i class="fas fa-file-alt"></i>
-              </button>
-              <button
-                (click)="openStudents(parallel)"
+                icon="fas fa-file-alt"
+                variant="secondary"
+                (click)="openMaterials(parallel)"
+              ></app-button>
+              <app-button
                 title="Ver estudiantes"
-                class="w-8 h-8 flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition"
-              >
-                <i class="fas fa-users"></i>
-              </button>
+                icon="fas fa-users"
+                variant="success"
+                (click)="openStudents(parallel)"
+              ></app-button>
             </div>
           </div>
           <div class="mt-4">
@@ -398,35 +364,23 @@
               </div>
               <!-- Botones -->
               <div class="flex items-center gap-2">
-                <button
+                <app-button
                   title="Editar"
+                  icon="fas fa-edit"
+                  variant="edit"
                   (click)="openEditModal(parallel)"
-                  class="bg-amber-500 text-white px-2 rounded-lg hover:bg-amber-300 hover:border-amber-500 transition"
-                >
-                  <i class="text-lg fas fa-edit"></i>
-                </button>
-
-                <button
-                  (click)="toggleStatus(parallel)"
+                ></app-button>
+                <app-button
                   [title]="parallel.status == 1 ? 'Activo' : 'Bloqueado'"
-                  [ngClass]="[
-                    'text-white',
-                    'px-2',
-                    'rounded-lg',
-                    'transition',
-                    parallel.status == 1
-                      ? 'bg-green-500 hover:bg-green-600'
-                      : 'bg-red-500 hover:bg-red-600',
-                  ]"
+                  [variant]="parallel.status == 1 ? 'success-solid' : 'danger-solid'"
+                  (click)="toggleStatus(parallel)"
                 >
                   <i
-                    [ngClass]="[
-                      'fas',
-                      'text-lg',
-                      parallel.status == 1 ? 'fa-lock-open' : 'fa-lock',
-                    ]"
+                    class="fas"
+                    [class.fa-lock-open]="parallel.status == 1"
+                    [class.fa-lock]="parallel.status != 1"
                   ></i>
-                </button>
+                </app-button>
               </div>
             </div>
           </div>
@@ -721,7 +675,7 @@
     "
     size="lg"
     confirmText="Aceptar"
-    [loading]="loadingMaterials"
+    [contentLoading]="loadingMaterials"
     (confirm)="cancelMaterials()"
     [showCancel]="false"
   >
@@ -858,7 +812,7 @@
     "
     size="xl"
     confirmText="Aceptar"
-    [loading]="loadingStudents"
+    [contentLoading]="loadingStudents"
     (confirm)="cancelStudents()"
     [showCancel]="false"
   >
@@ -928,7 +882,7 @@
             >
               <td class="p-3 text-slate-500 align-middle">{{ i + 1 }}</td>
               <td class="p-3 font-semibold text-slate-700 align-middle whitespace-nowrap">
-                {{ student.name }}
+                {{ student.first_lastname }} {{ student.second_lastname }} {{ student.names || student.name }}
               </td>
               <td
                 *ngFor="let sg of (student.subjects || [])"
