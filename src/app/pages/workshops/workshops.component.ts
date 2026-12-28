@@ -17,11 +17,15 @@ import { Workshop } from '../../interfaces/workshop';
   styleUrl: './workshops.component.css',
 })
 export class WorkshopsComponent implements OnInit {
+  private searchTimeout: any;
   loading = false;
   workshops: Workshop[] = [];
   total = 0;
+  filteredTotal = 0;
   active = 0;
-  page = 1;
+  search = '';
+  currentPage = 1;
+  perPage = 10;
   lastPage = 1;
 
   workshopForm: FormGroup;
@@ -79,16 +83,18 @@ export class WorkshopsComponent implements OnInit {
     this.loadWorkshops();
   }
 
-  loadWorkshops(page = 1) {
+  loadWorkshops(page = this.currentPage) {
     this.loading = true;
-    this.workshopService.getWorkshops(page).subscribe({
+    this.currentPage = page;
+    this.workshopService.getWorkshops(this.currentPage, this.perPage, this.search).subscribe({
       next: (res) => {
         this.loading = false;
         const paginated = res.workshops;
         this.workshops = paginated?.data || paginated || [];
         this.total = res.total ?? paginated?.total ?? 0;
+        this.filteredTotal = paginated?.total ?? this.total;
         this.active = res.active ?? 0;
-        this.page = paginated?.current_page ?? page;
+        this.currentPage = paginated?.current_page ?? this.currentPage;
         this.lastPage = paginated?.last_page ?? 1;
       },
       error: () => {
@@ -96,6 +102,36 @@ export class WorkshopsComponent implements OnInit {
         this.toast.error('Error al cargar talleres');
       },
     });
+  }
+
+  onSearchChange() {
+    clearTimeout(this.searchTimeout);
+    this.searchTimeout = setTimeout(() => {
+      this.currentPage = 1;
+      this.loadWorkshops();
+    }, 400);
+  }
+
+  nextPage() {
+    if (this.currentPage < this.lastPage) {
+      this.currentPage++;
+      this.loadWorkshops();
+    }
+  }
+
+  previousPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.loadWorkshops();
+    }
+  }
+
+  get from() {
+    return this.filteredTotal === 0 ? 0 : (this.currentPage - 1) * this.perPage + 1;
+  }
+
+  get to() {
+    return Math.min(this.currentPage * this.perPage, this.filteredTotal);
   }
 
   openWorkshopModal(mode: 'create' | 'edit' = 'create', workshop?: Workshop) {
@@ -119,6 +155,12 @@ export class WorkshopsComponent implements OnInit {
     if (this.saving) return;
     if (this.workshopForm.invalid) {
       this.workshopForm.markAllAsTouched();
+      const nameControl = this.workshopForm.get('name');
+      if (nameControl?.hasError('required')) {
+        this.toast.info('Falta el nombre del taller.');
+        return;
+      }
+      this.toast.info('Complete los campos obligatorios.');
       return;
     }
     this.saving = true;

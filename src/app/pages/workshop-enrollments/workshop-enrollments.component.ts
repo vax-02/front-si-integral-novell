@@ -21,6 +21,11 @@ export class WorkshopEnrollmentsComponent implements OnInit {
   enrollments: any[] = [];
   total = 0;
   search = '';
+  stats = {
+    anuladas: 0,
+    internos: 0,
+    externos: 0,
+  };
 
   workshops: any[] = [];
   editions: any[] = [];
@@ -45,6 +50,7 @@ export class WorkshopEnrollmentsComponent implements OnInit {
 
   page = 1;
   lastPage = 1;
+  perPage = 10;
 
   constructor(
     private workshopService: WorkshopService,
@@ -82,7 +88,7 @@ export class WorkshopEnrollmentsComponent implements OnInit {
 
   loadEnrollments(page = 1) {
     this.loading = true;
-    const params: any = { page };
+    const params: any = { page, per_page: this.perPage };
     if (this.search) params.search = this.search;
 
     this.workshopService.getEnrollments(params).subscribe({
@@ -92,6 +98,9 @@ export class WorkshopEnrollmentsComponent implements OnInit {
         this.total = res.total;
         this.page = res.current_page;
         this.lastPage = res.last_page;
+        if (res.stats) {
+          this.stats = res.stats;
+        }
       },
       error: () => {
         this.loading = false;
@@ -136,6 +145,26 @@ export class WorkshopEnrollmentsComponent implements OnInit {
 
   onSearch() {
     this.loadEnrollments(1);
+  }
+
+  nextPage() {
+    if (this.page < this.lastPage) {
+      this.loadEnrollments(this.page + 1);
+    }
+  }
+
+  previousPage() {
+    if (this.page > 1) {
+      this.loadEnrollments(this.page - 1);
+    }
+  }
+
+  get from() {
+    return this.total === 0 ? 0 : (this.page - 1) * this.perPage + 1;
+  }
+
+  get to() {
+    return Math.min(this.page * this.perPage, this.total);
   }
 
   openEnrollModal() {
@@ -227,9 +256,9 @@ export class WorkshopEnrollmentsComponent implements OnInit {
     if (!this.enrollmentToAnular) return;
     this.workshopService.updateEnrollment(this.enrollmentToAnular.id, { status: 'Retirado' }).subscribe({
       next: () => {
-        this.enrollmentToAnular.status = 'Retirado';
         this.toast.success('Inscripción anulada correctamente.');
         this.closeAnularConfirm();
+        this.loadEnrollments(this.page);
       },
       error: () => this.toast.error('No se pudo anular la inscripción.'),
     });
