@@ -27,9 +27,10 @@
   @if (!loading() && !error()) {
 
   <!-- FILTROS -->
+  @if (carreras().length > 0) {
   <div class="bg-white p-6 rounded-xl shadow-sm border border-blue-100 grid md:grid-cols-2 gap-4">
     <select class="input p-2" [(ngModel)]="carreraSeleccionadaId" (ngModelChange)="seleccionarCarrera($event)">
-      <option [ngValue]="null" disabled>Selecciona una carrera</option>
+      <option [ngValue]="null" disabled>Selecciona un paralelo</option>
       @for (carrera of carreras(); track carrera.id) {
       <option [ngValue]="carrera.id">{{ carrera.nombre }}</option>
       }
@@ -37,6 +38,7 @@
 
     <app-button label="Ver horario" variant="secondary" [fullWidth]="true"></app-button>
   </div>
+  }
 
   @if (horarioActual(); as horario) {
 
@@ -111,7 +113,7 @@
   <!-- ESTADO VACÍO -->
   <div class="bg-white rounded-xl shadow-sm border border-blue-100 p-12 text-center">
     <i class="fa-solid fa-calendar-days text-4xl text-blue-200"></i>
-    <p class="text-slate-500 mt-4">Selecciona una carrera para ver el horario</p>
+    <p class="text-slate-500 mt-4">{{ emptyMessage() || 'Selecciona un paralelo para ver el horario' }}</p>
   </div>
 
   }

@@ -19,12 +19,15 @@ interface ScheduleEntry {
 }
 
 interface CareerSchedule {
-  id: number;
-  name: string;
+  parallel_id: number;
+  career_id?: number;
+  career_name?: string;
+  name?: string;
   course_name: string;
   course_level: number;
   turno: string;
   paralelo: string;
+  label?: string;
   schedules: ScheduleEntry[];
 }
 
@@ -77,11 +80,12 @@ export class MyScheduleComponent {
   readonly horarios = signal<CareerSchedule[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly emptyMessage = signal<string | null>(null);
 
   readonly horarioActual = computed(() => {
     const carreraId = this.carreraSeleccionadaId();
     if (carreraId === null) return null;
-    return this.horarios().find((h) => h.id === carreraId) ?? null;
+    return this.horarios().find((h: any) => (h.parallel_id ?? h.id) === carreraId) ?? null;
   });
 
   readonly franjas = computed(() => {
@@ -116,40 +120,39 @@ export class MyScheduleComponent {
   }
 
   loadCareers() {
-    this.careerService.getMyPensum().subscribe({
-      next: (resp) => {
-        const careers = (resp.careers || []).map((c: any) => ({
-          id: c.id,
-          nombre: c.name,
-        }));
-        this.carreras.set(careers);
-        if (careers.length > 0) {
-          this.carreraSeleccionadaId.set(careers[0].id);
-          this.loadSchedule();
-        }
-      },
-      error: (err) => {
-      },
-    });
+    // Cargamos horarios directamente (incluye paralelos activos).
+    this.loadSchedule();
   }
 
   loadSchedule() {
     this.loading.set(true);
     this.error.set(null);
+    this.emptyMessage.set(null);
     this.careerService.getMySchedule().subscribe({
       next: (resp) => {
         this.loading.set(false);
-        this.horarios.set(resp.careers || []);
+        const list = (resp.parallels || resp.careers || []) as any[];
+        this.horarios.set(list);
+        const options = list.map((p: any) => ({
+          id: p.parallel_id ?? p.id,
+          nombre: p.label || `${p.career_name || p.name || 'Carrera'} - ${p.course_name || ''} ${p.paralelo || ''} (${p.turno || ''})`,
+        }));
+        this.carreras.set(options);
+        if (options.length > 0) {
+          this.carreraSeleccionadaId.set(options[0].id);
+        } else {
+          this.emptyMessage.set(resp.message || 'No te encuentras en ningún paralelo activo.');
+        }
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set('Error al cargar el horario.');
+        this.error.set(err?.error?.message || 'Error al cargar el horario.');
       },
     });
   }
 
   seleccionarCarrera(id: number): void {
-    this.carreraSeleccionadaId.set(id);
+    this.carreraSeleccionadaId.set(Number(id));
   }
 
   claseEn(franja: FranjaHoraria, dia: Dia): ScheduleEntry | null {
