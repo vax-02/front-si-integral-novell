@@ -18,6 +18,24 @@ interface LevelPensum {
   subjects: MateriaPensum[];
 }
 
+interface TrackingSubject {
+  sigla: string;
+  name: string;
+  level: number;
+  gestion: number;
+  final_grade: number | null;
+  recovery_grade: number | null;
+  effective_grade: number | null;
+  observation: string;
+}
+
+interface TrackingGestion {
+  gestion: number;
+  subjects: TrackingSubject[];
+  approved: number;
+  failed: number;
+}
+
 interface Carrera {
   id: number;
   nombre: string;
@@ -27,6 +45,7 @@ interface Carrera {
   type: number;
   total_subjects: number;
   levels: LevelPensum[];
+  tracking: TrackingGestion[];
 }
 
 @Component({
@@ -40,6 +59,7 @@ export class MyPensulComponent {
   readonly carreraSeleccionadaId = signal<number | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly tab = signal<'plan' | 'seguimiento'>('plan');
 
   readonly carreraActual = computed(
     () =>
@@ -76,6 +96,21 @@ export class MyPensulComponent {
               prerequisito: s.prerequisite_sigla,
               status: s.status,
               calificacion: s.final_grade,
+            })),
+          })),
+          tracking: (c.tracking || []).map((g: any) => ({
+            gestion: g.gestion,
+            approved: g.approved,
+            failed: g.failed,
+            subjects: (g.subjects || []).map((s: any) => ({
+              sigla: s.sigla,
+              name: s.name,
+              level: s.level,
+              gestion: g.gestion,
+              final_grade: s.final_grade,
+              recovery_grade: s.recovery_grade,
+              effective_grade: s.effective_grade,
+              observation: s.observation,
             })),
           })),
         }));

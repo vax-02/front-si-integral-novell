@@ -11,6 +11,11 @@ interface SubjectEntry {
   paralelo: string;
   docente: string;
   subject_id?: number;
+  final_grade?: number | null;
+  effective_grade?: number | null;
+  grade_published?: boolean;
+  has_unpublished_grade?: boolean;
+  grade_status?: string;
 }
 
 interface CareerLevel {
@@ -139,7 +144,11 @@ export class MySubjectsComponent {
         const grade = grades.find((g) => g.subject_sigla === subject.sigla) || null;
         this.selectedSubjectGrade.set(grade);
         if (!grade) {
-          this.gradesError.set('No hay calificaciones publicadas para esta materia.');
+          if (subject.has_unpublished_grade) {
+            this.gradesError.set('Falta publicar la calificación de esta materia.');
+          } else {
+            this.gradesError.set('Aún no hay calificaciones registradas para esta materia.');
+          }
         }
       },
       error: (err) => {

@@ -75,7 +75,7 @@
             </div>
           </div>
 
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between items-center mb-3">
             <span class="text-sm text-slate-500">
               Paralelo
             </span>
@@ -83,11 +83,32 @@
               {{ subject.paralelo }}
             </span>
           </div>
+
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-slate-500">
+              Calificación
+            </span>
+            @if (subject.grade_published && subject.effective_grade !== null && subject.effective_grade !== undefined) {
+              <span class="px-3 py-1 rounded-full text-sm font-bold"
+                [ngClass]="subject.effective_grade >= 61 ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-600'">
+                {{ subject.effective_grade }}
+              </span>
+            } @else if (subject.has_unpublished_grade) {
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                Falta publicar
+              </span>
+            } @else {
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+                Sin calificación
+              </span>
+            }
+          </div>
+
           <button
             class="mt-5 w-full rounded-lg border border-blue-600 text-blue-600 py-2 text-sm font-medium hover:bg-blue-600 hover:text-white transition"
             (click)="openDetail(subject)">
             <i class="fas fa-chart-line mr-2"></i>
-            Calificaciones
+            Ver calificaciones
           </button>
 
         </div>
@@ -115,9 +136,9 @@
     }
 
     @if (gradesError(); as errMsg) {
-    <div class=" rounded-xl p-6 text-center">
-      <i class="fas fa-exclamation-circle text-yellow-400 text-3xl mb-2"></i>
-      <p class="text-sm text-yellow-700">{{ errMsg }}</p>
+    <div class="rounded-xl p-8 text-center bg-blue-50 border border-blue-100">
+      <i class="fas fa-info-circle text-blue-400 text-3xl mb-2"></i>
+      <p class="text-sm font-medium text-blue-700">{{ errMsg }}</p>
     </div>
     }
 
@@ -152,10 +173,10 @@
       @for (parcial of getParciales(grade.evaluations); track parcial) {
       <div class="border-t border-gray-200">
         <!-- Header del parcial -->
-        <div class="bg-purple-600 text-white px-6 py-2.5 flex items-center justify-between">
+        <div class="bg-blue-600 text-white px-6 py-2.5 flex items-center justify-between">
           <span class="text-sm font-bold">{{ parcial }}° Parcial</span>
-          <span class="text-xs font-semibold bg-purple-500/50 px-2.5 py-0.5 rounded-full">
-            Final: <span [class]="getParcialFinalColor(grade.evaluations, parcial, grade)">{{ getParcialFinal(grade.evaluations, parcial, grade) }}</span>
+          <span class="text-xs font-semibold bg-blue-500/50 px-2.5 py-0.5 rounded-full">
+            Final: <span class="text-white font-bold">{{ getParcialFinal(grade.evaluations, parcial, grade) }}</span>
           </span>
         </div>
 
@@ -236,7 +257,7 @@
       }
 
       <!-- Resumen final -->
-      <div class="border-t-2 border-purple-200 bg-gray-50">
+      <div class="border-t-2 border-blue-200 bg-gray-50">
         <table class="min-w-full">
           <tbody>
             <tr class="border-b border-gray-200">
@@ -246,21 +267,21 @@
               </td>
             </tr>
             <tr class="border-b border-gray-200">
-              <td class="px-6 py-3 text-right font-semibold text-green-600 text-sm">Promedio Práctico Global</td>
-              <td class="px-6 py-3 text-center font-bold text-green-600 w-32">
+              <td class="px-6 py-3 text-right font-semibold text-blue-500 text-sm">Promedio Práctico Global</td>
+              <td class="px-6 py-3 text-center font-bold text-blue-500 w-32">
                 {{ grade.practical_average !== null ? grade.practical_average : '—' }}
               </td>
             </tr>
-            <tr class="border-b border-gray-200 bg-purple-50/50">
-              <td class="px-6 py-3 text-right font-bold text-purple-700">Calificación Final</td>
+            <tr class="border-b border-gray-200 bg-blue-50/50">
+              <td class="px-6 py-3 text-right font-bold text-blue-800">Calificación Final</td>
               <td class="px-6 py-3 text-center text-lg font-bold"
-                [class.text-green-600]="grade.final_grade !== null && grade.final_grade >= 61"
+                [class.text-blue-700]="grade.final_grade !== null && grade.final_grade >= 61"
                 [class.text-red-600]="grade.final_grade !== null && grade.final_grade < 61"
                 [class.text-gray-400]="grade.final_grade === null">
                 {{ grade.final_grade !== null ? grade.final_grade : '—' }}
               </td>
             </tr>
-            @if (grade.recovery_grade !== null) {
+            @if (grade.recovery_grade !== null && grade.recovery_grade !== undefined) {
             <tr class="border-b border-gray-200 bg-yellow-50">
               <td class="px-6 py-3 text-right font-semibold text-yellow-700 text-sm">Prueba de Recuperación</td>
               <td class="px-6 py-3 text-center font-bold text-yellow-600 w-32">
@@ -268,10 +289,10 @@
               </td>
             </tr>
             }
-            @if (grade.effective_grade !== null && grade.effective_grade !== grade.final_grade) {
-            <tr class="bg-green-50">
-              <td class="px-6 py-3 text-right font-bold text-green-700">Nota Efectiva (con recuperación)</td>
-              <td class="px-6 py-3 text-center text-lg font-bold text-green-600">
+            @if (grade.recovery_grade !== null && grade.recovery_grade !== undefined && grade.effective_grade !== null && grade.final_grade !== null && grade.effective_grade !== grade.final_grade) {
+            <tr class="bg-blue-50">
+              <td class="px-6 py-3 text-right font-bold text-blue-700">Nota Efectiva (con recuperación)</td>
+              <td class="px-6 py-3 text-center text-lg font-bold text-blue-700">
                 {{ grade.effective_grade }}
               </td>
             </tr>
