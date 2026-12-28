@@ -90,6 +90,18 @@
       </div>
     </div>
 
+    <!-- estudiantes sin paralelo -->
+    <div class="bg-white rounded-xl border p-6">
+      <div class="flex justify-between mb-6">
+        <div class="space-y-2"><div class="h-5 w-72 bg-slate-200 rounded animate-pulse"></div><div class="h-3 w-80 max-w-full bg-slate-200 rounded animate-pulse"></div></div>
+        <div class="h-7 w-28 bg-slate-200 rounded-full animate-pulse"></div>
+      </div>
+      <div class="space-y-3">
+        <div class="h-8 bg-slate-100 rounded animate-pulse"></div>
+        <div *ngFor="let i of [1,2,3]" class="h-12 bg-slate-50 rounded animate-pulse"></div>
+      </div>
+    </div>
+
     <!-- ocupación + actividad -->
     <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
       <div class="xl:col-span-2 bg-white rounded-xl border p-6">
@@ -317,6 +329,72 @@
         </div>
       </div>
 
+      <!-- ESTUDIANTES SIN PARALELO CON MATERIAS REGISTRADAS -->
+      <div class="bg-white rounded-xl shadow-sm border p-6">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-semibold text-slate-800">Estudiantes sin paralelo para materias registradas</h3>
+            <p class="text-xs text-slate-400 mt-1">Activos con materias no aprobadas (Registrada) que no tienen paralelo asignado para el nivel de esa materia · Gestión {{ gestion }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold"
+              [class.bg-amber-100]="studentsWithoutParallelTotal > 0" [class.text-amber-700]="studentsWithoutParallelTotal > 0"
+              [class.bg-emerald-100]="studentsWithoutParallelTotal === 0" [class.text-emerald-700]="studentsWithoutParallelTotal === 0">
+              {{ studentsWithoutParallelTotal }} estudiante(s)
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto" *ngIf="studentsWithoutParallel.length > 0">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-200">
+                <th class="py-2 pr-4">Estudiante</th>
+                <th class="py-2 pr-4">Carrera</th>
+                <th class="py-2 pr-4 text-center">Nivel de materias</th>
+                <th class="py-2 pr-4 text-center">Materias registradas</th>
+                <th class="py-2 pr-4">Paralelo actual</th>
+                <th class="py-2 pr-4 text-center">Estado</th>
+                <th class="py-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr *ngFor="let s of studentsWithoutParallel" class="hover:bg-slate-50">
+                <td class="py-3 pr-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs flex-shrink-0">{{ initials(s.student) }}</div>
+                    <span class="font-medium text-slate-700">{{ s.student }}</span>
+                  </div>
+                </td>
+                <td class="py-3 pr-4 text-slate-600">{{ s.career || '—' }}</td>
+                <td class="py-3 pr-4 text-center">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">
+                    {{ s.levels_text }}
+                  </span>
+                </td>
+                <td class="py-3 pr-4 text-center text-slate-700 font-semibold">{{ s.subjects_count }}</td>
+                <td class="py-3 pr-4 text-xs text-slate-500">{{ s.current_parallel || 'Sin paralelo' }}</td>
+                <td class="py-3 pr-4 text-center">
+                  <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">{{ s.status }}</span>
+                </td>
+                <td class="py-3 text-right">
+                  <button (click)="openAssignParallelModal(s)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                    Asignar paralelo
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p *ngIf="studentsWithoutParallelTotal > studentsWithoutParallel.length" class="text-xs text-slate-400 mt-3">
+            Mostrando {{ studentsWithoutParallel.length }} de {{ studentsWithoutParallelTotal }}.
+          </p>
+        </div>
+
+        <p *ngIf="studentsWithoutParallel.length === 0" class="text-sm text-slate-400 py-8 text-center">
+          No hay estudiantes sin paralelo con materias registradas pendientes de aprobación.
+        </p>
+      </div>
+
       <!-- OCUPACIÓN + ACTIVIDAD -->
       <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
         <div class="xl:col-span-2 bg-white rounded-xl shadow-sm border p-6">
@@ -373,13 +451,13 @@
   <!-- MODAL DETALLE DE PUBLICACIÓN -->
   <app-base-modal [isOpen]="publicationModalOpen" title="Materias pendientes de publicación"
     [subtitle]="publicationModalCareer + ' · Gestión ' + gestion" size="xl" zIndex="z-[60]"
-    confirmText="Aceptar" [showCancel]="false" [showConfirm]="true"
+    confirmText="Cerrar" [showCancel]="false" [showConfirm]="true"
     (confirm)="closePublicationModal()" (cancel)="closePublicationModal()">
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-200">
           <tr>
-            <th class="py-2 pr-4">Materia / Sigla</th>
+            <th class="py-2 pr-4">Carrera / Materia</th>
             <th class="py-2 pr-4 text-center">{{ publicationModalLevelLabel || 'Año / Semestre' }}</th>
             <th class="py-2 pr-4">Paralelo</th>
             <th class="py-2 pr-4">Docente</th>
@@ -390,11 +468,12 @@
         <tbody class="divide-y divide-slate-100">
           <tr *ngFor="let r of publicationModalRows">
             <td class="py-2.5 pr-4">
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{{ r.career }}</p>
               <p class="font-medium text-slate-700">{{ r.subject }}</p>
               <p class="text-xs text-slate-400" *ngIf="r.sigla">{{ r.sigla }}</p>
             </td>
             <td class="py-2.5 pr-4 text-center text-slate-600 whitespace-nowrap">
-
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">{{ r.level_label }}</p>
               <p class="font-semibold text-slate-700">{{ r.level }}</p>
             </td>
             <td class="py-2.5 pr-4 text-slate-600">
@@ -408,6 +487,88 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </app-base-modal>
+
+  <!-- MODAL ASIGNAR PARALELO -->
+  <app-base-modal [isOpen]="assignParallelModalOpen" title="Asignar paralelo"
+    [subtitle]="(assignParallelStudent?.student || '') + (assignParallelStudent?.career ? ' · ' + assignParallelStudent?.career : '')"
+    size="lg" zIndex="z-[60]" confirmText="Asignar" cancelText="Cancelar"
+    [showCancel]="true" [showConfirm]="true"
+    [loading]="assignParallelSaving"
+    (confirm)="confirmAssignParallel()" (cancel)="closeAssignParallelModal()">
+    <div class="space-y-4" *ngIf="assignParallelStudent as st">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div class="bg-slate-50 rounded-lg p-3">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">Estudiante</p>
+          <p class="font-medium text-slate-700 mt-1">{{ st.student }}</p>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-3">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">Paralelo actual</p>
+          <p class="font-medium mt-1" [class.text-slate-500]="!st.current_parallel" [class.text-slate-700]="st.current_parallel">
+            {{ st.current_parallel || 'Sin paralelo' }}
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="(st.missing_levels?.length || 0) > 0" class="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+        <span *ngIf="st.levels.length > 1">Tiene materias registradas en <strong>{{ st.levels.length }} niveles</strong> ({{ st.levels_text }}). </span>
+        Falta paralelo para el nivel de materia: <strong>{{ st.missing_levels_text || st.levels_text }}</strong>.
+        <span *ngIf="st.current_parallel"> Ya tiene paralelo asignado en otro nivel.</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Nivel (según materias)</label>
+          <select [(ngModel)]="assignParallelLevel" (change)="onAssignParallelLevelChange()"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option *ngFor="let lvl of (st.levels.length ? st.levels : [1])" [ngValue]="lvl">Nivel {{ lvl }}</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">Niveles con materias: {{ st.levels_text }}<span *ngIf="st.missing_levels_text"> · Falta paralelo: {{ st.missing_levels_text }}</span></p>
+        </div>
+        <div class="flex items-end">
+          <p class="text-xs text-slate-500">Se muestran paralelos activos con cupo disponible de la carrera de la materia y el nivel seleccionado. Esto no reemplaza paralelos de otros niveles.</p>
+        </div>
+      </div>
+
+      <div *ngIf="assignParallelLoading" class="text-sm text-slate-400 py-6 text-center">Cargando paralelos...</div>
+      <div *ngIf="!assignParallelLoading && assignParallelError" class="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">{{ assignParallelError }}</div>
+      <div *ngIf="!assignParallelLoading && assignParallelSuccess" class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">{{ assignParallelSuccess }}</div>
+
+      <div *ngIf="!assignParallelLoading && !assignParallelError" class="border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-200">
+            <tr>
+              <th class="py-2 px-3">Paralelo</th>
+              <th class="py-2 px-3">Turno</th>
+              <th class="py-2 px-3 text-center">Cupos</th>
+              <th class="py-2 px-3 text-center">Disponibles</th>
+              <th class="py-2 px-3 text-center">Seleccionar</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr *ngFor="let p of assignParallelOptions" class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-medium text-slate-700">{{ p.paralelo }}</td>
+              <td class="py-2.5 px-3 text-slate-600">{{ p.turno }}</td>
+              <td class="py-2.5 px-3 text-center text-slate-600">{{ p.students_count }}/{{ p.limit }}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
+                  [class.bg-emerald-100]="p.available > 0" [class.text-emerald-700]="p.available > 0"
+                  [class.bg-rose-100]="p.available <= 0" [class.text-rose-700]="p.available <= 0">
+                  {{ p.available }}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <input type="radio" name="assignParallel" [value]="p.id" [(ngModel)]="assignParallelSelectedId"
+                  class="h-4 w-4 text-blue-600 border-slate-300 focus:ring-blue-500" />
+              </td>
+            </tr>
+            <tr *ngIf="assignParallelOptions.length === 0">
+              <td colspan="5" class="py-8 text-center text-sm text-slate-400">No hay paralelos con cupo disponible para este nivel.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </app-base-modal>
 </div>

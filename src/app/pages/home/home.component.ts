@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ChartComponent } from '../../shared/components/chart/chart.component';
 import { BaseModalComponent } from '../../shared/base-modal/base-modal.component';
 import { PayService } from '../../service/pay.service';
+import { ParallelService } from '../../service/parallel.service';
+import { StudentService } from '../../service/student.service';
 
 interface Institution { name: string; address: string; cellphone: string; email: string; }
 interface CareerOption { id: number; name: string; }
@@ -30,6 +32,30 @@ interface PublicationCareerRow { career_id: number; career: string; level_label:
 interface PublicationPendingRow { subject_id: number; subject: string; sigla: string; level: number; level_label: string; level_text: string; career_id: number; career: string; gestion: number; course: string; parallel_id: number | null; parallel: string; turno: string; docente: string; total_qualifications: number; published_qualifications: number; missing_qualifications: number; status: 'parcial' | 'pendiente'; }
 interface PublicationSummaryResponse { gestion: number; career_id: number | null; careers: PublicationCareerRow[]; pending: PublicationPendingRow[]; }
 
+interface StudentWithoutParallelRow {
+  student_id: number;
+  student: string;
+  career_id: number | null;
+  career: string;
+  levels: number[];
+  levels_text: string;
+  missing_levels?: number[];
+  missing_levels_text?: string;
+  subjects_count: number;
+  status: string;
+  current_parallel?: string | null;
+}
+
+interface AssignParallelOption {
+  id: number;
+  paralelo: string;
+  turno: string;
+  limit: number;
+  students_count: number;
+  available: number;
+  course?: { name?: string; level?: number };
+}
+
 interface DashboardResponse {
   institution: Institution | null; gestion: number; available_gestiones?: number[];
   filters?: { career_id: number | null; careers: CareerOption[] };
@@ -40,6 +66,7 @@ interface DashboardResponse {
   students_by_career: CareerStats[]; enrollment_trend?: EnrollmentTrend[];
   students_by_level: LevelCount[]; avg_by_career?: AvgByCareer[];
   recent_pay_activity: RecentPay[]; busiest_parallels: BusiestParallel[];
+  students_without_parallel?: { total: number; items: StudentWithoutParallelRow[] };
 }
 
 @Component({
@@ -77,6 +104,19 @@ export class HomeComponent implements OnInit {
 
   recentPayActivity: RecentPay[] = [];
   busiestParallels: BusiestParallel[] = [];
+  studentsWithoutParallel: StudentWithoutParallelRow[] = [];
+  studentsWithoutParallelTotal = 0;
+
+  // asignar paralelo
+  assignParallelModalOpen = false;
+  assignParallelStudent: StudentWithoutParallelRow | null = null;
+  assignParallelLevel: number | null = null;
+  assignParallelOptions: AssignParallelOption[] = [];
+  assignParallelSelectedId: number | null = null;
+  assignParallelLoading = false;
+  assignParallelSaving = false;
+  assignParallelError = '';
+  assignParallelSuccess = '';
 
   // publication modal
   publicationCareerId: number | null = null;
@@ -92,7 +132,11 @@ export class HomeComponent implements OnInit {
   loading = true;
   error = false;
 
-  constructor(private payService: PayService) {}
+  constructor(
+    private payService: PayService,
+    private parallelService: ParallelService,
+    private studentService: StudentService,
+  ) {}
 
   ngOnInit(): void {
     const current = new Date().getFullYear();
@@ -173,6 +217,8 @@ export class HomeComponent implements OnInit {
 
         this.recentPayActivity = res.recent_pay_activity || [];
         this.busiestParallels = res.busiest_parallels || [];
+        this.studentsWithoutParallel = res.students_without_parallel?.items || [];
+        this.studentsWithoutParallelTotal = res.students_without_parallel?.total || 0;
         this.loading = false;
       },
       error: () => { this.loading = false; this.error = true; },
@@ -203,6 +249,76 @@ export class HomeComponent implements OnInit {
   closePublicationModal(): void { this.publicationModalOpen = false; this.publicationModalRows = []; this.publicationModalCareer = ''; this.publicationModalLevelLabel = ''; }
   publicationStatusLabel(status: string): string { return status === 'parcial' ? 'Parcial' : 'Pendiente'; }
   publicationStatusClass(status: string): string { return status === 'parcial' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'; }
+
+  openAssignParallelModal(row: StudentWithoutParallelRow): void {
+    this.assignParallelStudent = row;
+    this.assignParallelModalOpen = true;
+    this.assignParallelOptions = [];
+    this.assignParallelSelectedId = null;
+    this.assignParallelError = '';
+    this.assignParallelSuccess = '';
+    const levels = (row.missing_levels && row.missing_levels.length ? row.missing_levels : (row.levels || []));
+    this.assignParallelLevel = levels.length > 0 ? levels[0] : 1;
+    this.loadAssignParallels();
+  }
+
+  closeAssignParallelModal(): void {
+    this.assignParallelModalOpen = false;
+    this.assignParallelStudent = null;
+    this.assignParallelOptions = [];
+    this.assignParallelSelectedId = null;
+    this.assignParallelError = '';
+    this.assignParallelSuccess = '';
+  }
+
+  onAssignParallelLevelChange(): void {
+    this.assignParallelSelectedId = null;
+    this.loadAssignParallels();
+  }
+
+  loadAssignParallels(): void {
+    const row = this.assignParallelStudent;
+    if (!row?.career_id || !this.assignParallelLevel) {
+      this.assignParallelOptions = [];
+      return;
+    }
+    this.assignParallelLoading = true;
+    this.assignParallelError = '';
+    this.parallelService.getParallelsForCareerAtLevel(row.career_id, this.assignParallelLevel).subscribe({
+      next: (res: any) => {
+        this.assignParallelOptions = res?.parallels || [];
+        this.assignParallelLoading = false;
+      },
+      error: (err: any) => {
+        this.assignParallelOptions = [];
+        this.assignParallelLoading = false;
+        this.assignParallelError = err?.error?.message || 'No se pudieron cargar los paralelos.';
+      },
+    });
+  }
+
+  confirmAssignParallel(): void {
+    const row = this.assignParallelStudent;
+    if (!row?.career_id || !this.assignParallelSelectedId) return;
+    this.assignParallelSaving = true;
+    this.assignParallelError = '';
+    this.studentService.assignStudentParallel(row.student_id, {
+      career_id: row.career_id,
+      parallel_id: this.assignParallelSelectedId,
+    }).subscribe({
+      next: () => {
+        this.assignParallelSaving = false;
+        this.assignParallelSuccess = 'Paralelo asignado correctamente.';
+        this.loadDashboardData();
+        this.loadPublicationSummary();
+        setTimeout(() => this.closeAssignParallelModal(), 700);
+      },
+      error: (err: any) => {
+        this.assignParallelSaving = false;
+        this.assignParallelError = err?.error?.error || err?.error?.message || 'No se pudo asignar el paralelo.';
+      },
+    });
+  }
 
   initials(name: string = ''): string {
     return name.split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase();
