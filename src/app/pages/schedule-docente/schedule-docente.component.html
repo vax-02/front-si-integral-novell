@@ -12,7 +12,7 @@
         class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold cursor-pointer hover:bg-blue-700 transition">
         <i class="fas fa-upload" *ngIf="!importing"></i>
         <i class="fas fa-spinner fa-spin" *ngIf="importing"></i>
-        {{ importing ? 'Importando...' : 'Importar asistencia' }}
+        {{ importing ? 'Importando...' : 'Importar' }}
         <input
           type="file"
           accept=".dat,.txt"
